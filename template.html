@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#faf6f0" id="metaThemeColor">
+<title>素笺食单 · 42 天月子餐</title>
+<style>
+  :root {
+    --sys-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --sys-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+    --font-scale: 1;
+
+    /* 方向 A：素笺食单（白天模式） */
+    color-scheme: light;
+    --bg: #faf6f0;
+    --surface: #ffffff;
+    --surface-soft: #f3ece2;
+    --surface-hover: #efe6d9;
+    --border: #e8ddd0;
+    --border-strong: #d8c6b2;
+    --ink: rgba(43, 33, 26, 0.92);
+    --ink-2: rgba(43, 33, 26, 0.64);
+    --ink-3: rgba(43, 33, 26, 0.44);
+    --accent: #b85d3b;
+    --accent-soft: #f5e5da;
+    --accent-ink: #ffffff;
+    --now-bg: #fff8f2;
+    --now-border: #dda385;
+    --now-shadow: 0 8px 22px rgba(184, 93, 59, 0.09);
+    --warn-bg: #fdebd8;
+    --warn-ink: #9c4a1a;
+    --done-bg: #e7f3ec;
+    --done-ink: #245c42;
+    --chip-bg: #faf6f0;
+    --chip-alt-border: #d7c7b6;
+    --dock-bg: rgba(250, 246, 240, 0.92);
+    --overlay: rgba(28, 22, 18, 0.42);
+    --shadow-sm: 0 2px 8px rgba(43, 33, 26, 0.04);
+  }
+
+  html[data-theme="dark"] {
+    /* 方向 D：月光夜读（夜间护眼色板，布局与 A 完全一致） */
+    color-scheme: dark;
+    --bg: #171513;
+    --surface: #23201d;
+    --surface-soft: #2c2824;
+    --surface-hover: #35302b;
+    --border: rgba(255, 245, 235, 0.11);
+    --border-strong: rgba(255, 245, 235, 0.2);
+    --ink: rgba(255, 255, 255, 0.87);
+    --ink-2: rgba(255, 255, 255, 0.62);
+    --ink-3: rgba(255, 255, 255, 0.44);
+    --accent: #e3a857;
+    --accent-soft: rgba(227, 168, 87, 0.15);
+    --accent-ink: #171513;
+    --now-bg: #2a241d;
+    --now-border: rgba(227, 168, 87, 0.46);
+    --now-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+    --warn-bg: rgba(227, 168, 87, 0.15);
+    --warn-ink: #f4c377;
+    --done-bg: rgba(125, 211, 168, 0.14);
+    --done-ink: #84d9ae;
+    --chip-bg: #1c1917;
+    --chip-alt-border: rgba(255, 245, 235, 0.22);
+    --dock-bg: rgba(23, 21, 19, 0.92);
+    --overlay: rgba(0, 0, 0, 0.62);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+  }
+
+  html[data-text-size="large"] {
+    --font-scale: 1.12;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sys-sans);
+    font-size: calc(15px * var(--font-scale));
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: max(14px, env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* 顶部栏：与纸面/暗底自然融合 */
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--sys-serif);
+    font-size: calc(22px * var(--font-scale));
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .brand-sub {
+    margin-top: 3px;
+    font-size: calc(12.5px * var(--font-scale));
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* 三态主题切换（白 / 自动 / 夜） */
+  .theme-seg {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .theme-seg button {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 28px;
+    transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+  }
+
+  .theme-seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 120ms ease;
+  }
+
+  .icon-btn:active, .theme-seg button:active, .btn:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover { background: var(--surface-soft); color: var(--ink); }
+    .theme-seg button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+  }
+
+  /* 今日定位状态条 */
+  .hero-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+  }
+
+  .hero-left {
+    min-width: 0;
+  }
+
+  .hero-day-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hero-day-title {
+    font-size: calc(16px * var(--font-scale));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge-accent {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-goal {
+    font-size: calc(12.5px * var(--font-scale));
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 34px;
+    white-space: nowrap;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+
+  .btn-pill.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  /* 周次横滑胶囊 */
+  .week-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .week-strip::-webkit-scrollbar { display: none; }
+
+  .week-pill {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: calc(13px * var(--font-scale));
+    font-weight: 500;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .week-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  /* 7天日期选择带 */
+  .day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .day-cell {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 7px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    min-height: 52px;
+    font-variant-numeric: tabular-nums;
+    transition: transform 120ms ease;
+  }
+
+  .day-cell:active { transform: scale(0.96); }
+
+  .day-cell .d-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.2;
+  }
+
+  .day-cell .d-num {
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .day-cell.active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .day-cell.active .d-sub,
+  .day-cell.active .d-num {
+    color: var(--accent-ink);
+  }
+
+  .day-cell.is-today::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .day-cell.active.is-today::after {
+    background: var(--accent-ink);
+  }
+
+  /* 本周注意事项折叠卡 */
+  .note-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .note-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  .note-toggle-main {
+    min-width: 0;
+  }
+
+  .note-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .note-summary {
+    font-size: calc(13px * var(--font-scale));
+    color: var(--ink-2);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .note-card.open .note-summary {
+    display: none;
+  }
+
+  .note-chevron {
+    font-size: 12px;
+    color: var(--ink-2);
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+  }
+
+  .note-card.open .note-chevron {
+    transform: rotate(180deg);
+  }
+
+  .note-body {
+    display: none;
+    padding: 0 14px 13px;
+    border-top: 1px solid var(--border);
+    font-size: calc(13.5px * var(--font-scale));
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  .note-card.open .note-body {
+    display: block;
+  }
+
+  .note-body p {
+    margin: 10px 0 0;
+    text-wrap: pretty;
+  }
+
+  .recipe-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: calc(13px * var(--font-scale));
+  }
+
+  /* 当日进度与操作条 */
+  .day-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-meta-bar button {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+
+  /* 6 餐卡片流（方向 A 核心骨架） */
+  .meal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .meal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    transition: opacity 160ms ease;
+  }
+
+  .meal-card.is-current {
+    background: var(--now-bg);
+    border-color: var(--now-border);
+    box-shadow: var(--now-shadow);
+  }
+
+  .meal-card.is-done {
+    opacity: 0.78;
+  }
+
+  .meal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .meal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .meal-name {
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .meal-time {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meal-now-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .check-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  }
+
+  .check-btn:active { transform: scale(0.95); }
+
+  .check-btn[aria-pressed="true"] {
+    background: var(--done-bg);
+    border-color: transparent;
+    color: var(--done-ink);
+    font-weight: 600;
+  }
+
+  .dish-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .dish-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: calc(14.5px * var(--font-scale));
+    line-height: 1.4;
+  }
+
+  .dish-chip.is-alt {
+    background: transparent;
+    border: 1px dashed var(--chip-alt-border);
+    color: var(--ink-2);
+    font-size: calc(13px * var(--font-scale));
+  }
+
+  .dish-chip.is-warn {
+    background: var(--warn-bg);
+    border-color: transparent;
+    color: var(--warn-ink);
+    font-size: calc(13.5px * var(--font-scale));
+    font-weight: 500;
+  }
+
+  /* 当日小记 */
+  .memo-box {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .memo-box label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+
+  .memo-box textarea {
+    width: 100%;
+    min-height: 62px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: calc(14px * var(--font-scale));
+    resize: vertical;
+  }
+
+  /* 本周总览视图 */
+  .week-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ov-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: border-color 150ms ease, transform 120ms ease;
+  }
+
+  .ov-card:active { transform: scale(0.99); }
+
+  .ov-card.is-current-day {
+    border-color: var(--now-border);
+    background: var(--now-bg);
+  }
+
+  .ov-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .ov-title {
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ov-rows {
+    display: grid;
+    gap: 4px;
+    font-size: calc(13px * var(--font-scale));
+    color: var(--ink-2);
+  }
+
+  .ov-rows b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* 买菜清单视图 */
+  .shop-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shop-controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .shop-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .shop-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .shop-day-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    border-radius: 9px;
+    padding: 7px 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .shop-day-btn.picked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .shop-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .shop-group h3 {
+    margin: 0 0 9px;
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .shop-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .shop-item {
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: calc(13.5px * var(--font-scale));
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+  }
+
+  .shop-item.bought {
+    background: var(--done-bg);
+    border-color: transparent;
+    color: var(--done-ink);
+    text-decoration: line-through;
+  }
+
+  .shop-count {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 搜索视图 */
+  .search-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .search-input-wrap {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-input {
+    flex: 1;
+    min-height: 42px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: calc(15px * var(--font-scale));
+  }
+
+  .search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .search-hit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .search-hit-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .search-hit-text {
+    font-size: calc(13.5px * var(--font-scale));
+    color: var(--ink-2);
+  }
+
+  .search-hit mark {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 0 3px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--ink-2);
+    font-size: calc(14px * var(--font-scale));
+  }
+
+  /* 底部固定拇指热区导航 Dock */
+  .dock-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 8px 14px max(10px, env(safe-area-inset-bottom));
+    background: var(--dock-bg);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+
+  .dock {
+    max-width: 508px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .dock-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    border-radius: 12px;
+    padding: 8px 4px;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+
+  .dock-btn:active { transform: scale(0.95); }
+
+  .dock-btn[aria-selected="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .dock-btn svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 设置弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--overlay);
+    display: none;
+    place-items: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal {
+    width: min(440px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .modal h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .field small {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .field input[type="date"] {
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 15px;
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .seg-opt {
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .seg-opt[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* 轻提示 Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: #2b211a;
+    color: #faf6f0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 180ms ease, transform 180ms ease;
+    white-space: nowrap;
+  }
+
+  html[data-theme="dark"] .toast {
+    background: #332d27;
+    color: rgba(255, 255, 255, 0.92);
+    border-color: rgba(227, 168, 87, 0.35);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>素笺食单</h1>
+        <div class="brand-sub">
+          <span id="brandProgress">42 天月子餐 · 6 餐分期</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="theme-seg" role="group" aria-label="显示模式">
+          <button type="button" data-theme-mode="light" aria-pressed="false">白</button>
+          <button type="button" data-theme-mode="auto" aria-pressed="true">自动</button>
+          <button type="button" data-theme-mode="dark" aria-pressed="false">夜</button>
+        </div>
+        <button type="button" class="icon-btn" id="openSettings" aria-label="日期与字号设置" title="日期与字号设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 视图 1：今日食谱 -->
+    <section id="viewToday" aria-label="今日食谱">
+      <div class="hero-strip">
+        <div class="hero-left">
+          <div class="hero-day-line">
+            <span class="hero-day-title" id="heroDayTitle">产后第 1 天</span>
+            <span class="badge-accent" id="heroWeekBadge">第 1 周</span>
+          </div>
+          <div class="hero-goal" id="heroGoal">排恶露 + 促进伤口愈合</div>
+        </div>
+        <div class="hero-right">
+          <button type="button" class="btn-pill hidden" id="jumpTodayBtn">回到今天</button>
+          <button type="button" class="btn-pill" id="copyDayBtn">复制菜单</button>
+        </div>
+      </div>
+
+      <nav class="week-strip" id="weekStrip" aria-label="选择周次"></nav>
+      <div class="day-strip" id="dayStrip" role="tablist" aria-label="选择本周天数"></div>
+
+      <div class="note-card" id="noteCard">
+        <button type="button" class="note-toggle" id="noteToggle" aria-expanded="false">
+          <div class="note-toggle-main">
+            <div class="note-kicker" id="noteKicker">第 1 周饮食重点与注意事项</div>
+            <div class="note-summary" id="noteSummary"></div>
+          </div>
+          <span class="note-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="note-body" id="noteBody"></div>
+      </div>
+
+      <div class="day-meta-bar">
+        <span id="dayCheckStats">已完成 0 / 6 餐</span>
+        <button type="button" id="toggleAllChecksBtn">标记今日全部已吃</button>
+      </div>
+
+      <div class="meal-list" id="mealList">
+        <div class="empty-state">如未能加载菜品或无法点击切换，说明当前微信文件预览器禁用了脚本：请点右上角「···」选择用系统浏览器打开，或部署为网页链接在微信内打开。</div>
+      </div>
+
+      <div class="memo-box">
+        <label for="dayMemo">今日饮食备注（自动保存在本机）</label>
+        <textarea id="dayMemo" placeholder="记录今天实际吃了什么、宝宝或身体反应（例如：鲫鱼汤微胀，明天改清汤）"></textarea>
+      </div>
+    </section>
+
+    <!-- 视图 2：本周总览 -->
+    <section id="viewWeek" class="hidden" aria-label="本周总览">
+      <nav class="week-strip" id="overviewWeekStrip" aria-label="总览周次选择"></nav>
+      <div class="week-overview" id="weekOverviewList"></div>
+    </section>
+
+    <!-- 视图 3：买菜清单 -->
+    <section id="viewShop" class="hidden" aria-label="买菜备料清单">
+      <div class="shop-panel">
+        <div class="shop-controls">
+          <div class="shop-quick">
+            <button type="button" class="btn-pill" id="shopOnlyToday">仅当前天</button>
+            <button type="button" class="btn-pill" id="shopTwoDays">连看 2 天</button>
+            <button type="button" class="btn-pill" id="shopWholeWeek">本周 7 天</button>
+            <button type="button" class="btn-pill primary" id="copyShopBtn">复制清单</button>
+          </div>
+          <div class="shop-days-grid" id="shopDaysGrid"></div>
+        </div>
+        <div id="shopResult"></div>
+      </div>
+    </section>
+
+    <!-- 视图 4：搜索 -->
+    <section id="viewSearch" class="hidden" aria-label="搜索菜品">
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <input type="search" id="searchInput" class="search-input" placeholder="搜菜名、食材或注意事项，如：五红汤、鲫鱼、猪肝">
+          <button type="button" class="btn-pill hidden" id="clearSearchBtn">清空</button>
+        </div>
+        <div class="search-tags" id="searchHotTags">
+          <button type="button" class="btn-pill" data-q="五红汤">五红汤</button>
+          <button type="button" class="btn-pill" data-q="鲫鱼">鲫鱼</button>
+          <button type="button" class="btn-pill" data-q="堵奶">易堵奶提醒</button>
+          <button type="button" class="btn-pill" data-q="猪肝">猪肝</button>
+          <button type="button" class="btn-pill" data-q="排骨">排骨汤</button>
+          <button type="button" class="btn-pill" data-q="牛肉">牛肉</button>
+        </div>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+  </div>
+
+  <!-- 底部拇指导航 Dock -->
+  <nav class="dock-wrap" aria-label="主导航">
+    <div class="dock" role="tablist">
+      <button type="button" class="dock-btn" role="tab" data-tab="today" aria-selected="true">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>今日食谱</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" data-tab="week" aria-selected="false">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="9" y1="4" x2="9" y2="20"></line></svg>
+        <span>本周总览</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" data-tab="shop" aria-selected="false">
+        <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"></path><circle cx="9" cy="19" r="1.5"></circle><circle cx="18" cy="19" r="1.5"></circle><path d="M6 6L5 3H2"></path></svg>
+        <span>买菜清单</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" data-tab="search" aria-selected="false">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
+        <span>搜索</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 设置弹窗：生产日期 & 字号 -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <h2 id="settingsTitle">日期与阅读设置</h2>
+      <div class="field">
+        <label for="birthDateInput">生产日期（产后第 1 天）</label>
+        <input type="date" id="birthDateInput">
+        <small>设置后，每次打开网页将自动定位到今天对应的产后天数与日期。</small>
+      </div>
+      <div class="field">
+        <label>字号大小</label>
+        <div class="seg-row">
+          <button type="button" class="seg-opt" data-size-opt="normal" aria-pressed="true">标准字号</button>
+          <button type="button" class="seg-opt" data-size-opt="large" aria-pressed="false">长辈大字</button>
+        </div>
+      </div>
+      <div class="field">
+        <small id="autoThemeHint">「自动」模式会跟随手机系统深浅色，并在 19:00 至次日 06:30 自动切换护眼夜间色板。</small>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-pill" id="clearDateBtn">清除日期</button>
+        <button type="button" class="btn-pill primary" id="saveSettingsBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const MEAL_DATA = __MEAL_DATA__;
+const STORAGE_KEY = 'postpartum_meals_v1';
+
+const defaultState = {
+  themeMode: 'auto', // 'light' | 'auto' | 'dark'
+  textSize: 'normal', // 'normal' | 'large'
+  birthDate: '', // yyyy-mm-dd
+  checked: {}, // { "day-mealKey": true }
+  memos: {}, // { "day": "..." }
+  bought: {} // { "itemName": true }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+let state = loadState();
+let currentDay = 1;
+let currentTab = 'today';
+let shopPickedDays = new Set([1]);
+let lastFocusedEl = null;
+
+/* ---------- 日期与今天定位 ---------- */
+function parseLocalDate(str) {
+  if (!str) return null;
+  const parts = str.split('-').map(Number);
+  if (parts.length !== 3) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function getTodayPostpartumDay() {
+  const start = parseLocalDate(state.birthDate);
+  if (!start) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.floor((today - start) / 86400000) + 1;
+  return diff;
+}
+
+function formatDayDate(dayNum) {
+  const start = parseLocalDate(state.birthDate);
+  if (!start) return '';
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + dayNum - 1);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function getCurrentMealKey() {
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  if (h < 8.75) return 'breakfast';
+  if (h < 11) return 'snack_am';
+  if (h < 13.75) return 'lunch';
+  if (h < 16.5) return 'snack_pm';
+  if (h < 19.75) return 'dinner';
+  return 'snack_night';
+}
+
+/* ---------- 主题切换（白 / 自动 / 夜） ---------- */
+const mediaDark = typeof window.matchMedia === 'function'
+  ? window.matchMedia('(prefers-color-scheme: dark)')
+  : null;
+
+function resolveEffectiveTheme(mode) {
+  if (mode === 'light' || mode === 'dark') return mode;
+  if (mediaDark && mediaDark.matches) return 'dark';
+  const hour = new Date().getHours();
+  return (hour >= 19 || hour < 6) ? 'dark' : 'light';
+}
+
+function applyTheme() {
+  const effective = resolveEffectiveTheme(state.themeMode);
+  document.documentElement.setAttribute('data-theme', effective);
+  document.documentElement.setAttribute('data-text-size', state.textSize || 'normal');
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) meta.setAttribute('content', effective === 'dark' ? '#171513' : '#faf6f0');
+
+  document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.themeMode === state.themeMode));
+  });
+  document.querySelectorAll('[data-size-opt]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.sizeOpt === state.textSize));
+  });
+}
+
+if (mediaDark) {
+  const onMediaChange = () => {
+    if (state.themeMode === 'auto') applyTheme();
+  };
+  if (typeof mediaDark.addEventListener === 'function') {
+    mediaDark.addEventListener('change', onMediaChange);
+  } else if (typeof mediaDark.addListener === 'function') {
+    mediaDark.addListener(onMediaChange);
+  }
+}
+
+/* ---------- URL Hash 同步 ---------- */
+function readHash() {
+  try {
+    const h = location.hash.replace(/^#/, '');
+    if (!h) return {};
+    const params = new URLSearchParams(h);
+    return {
+      day: Number(params.get('day')) || null,
+      tab: params.get('tab') || null
+    };
+  } catch {
+    return {};
+  }
+}
+
+function writeHash() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const next = `#day=${currentDay}&tab=${currentTab}`;
+    if (location.hash !== next && history && typeof history.replaceState === 'function') {
+      history.replaceState(null, '', next);
+    }
+  } catch {}
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+/* ---------- 数据查找辅助 ---------- */
+function getDayObj(dayNum) {
+  return MEAL_DATA.days.find(d => d.day === dayNum) || MEAL_DATA.days[0];
+}
+
+function getWeekObj(weekNum) {
+  return MEAL_DATA.weeks.find(w => w.week === weekNum) || MEAL_DATA.weeks[0];
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ---------- 渲染：今日食谱 ---------- */
+function renderToday() {
+  const dayObj = getDayObj(currentDay);
+  const weekObj = getWeekObj(dayObj.week);
+  const todayNum = getTodayPostpartumDay();
+
+  // 顶部副标题
+  const brandProg = document.getElementById('brandProgress');
+  if (todayNum !== null && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays) {
+    brandProg.textContent = `今日为产后第 ${todayNum} 天 · 进度 ${Math.round((todayNum / MEAL_DATA.totalDays) * 100)}%`;
+  } else if (todayNum !== null && todayNum < 1) {
+    brandProg.textContent = `距离预产期还有 ${1 - todayNum} 天`;
+  } else if (todayNum !== null && todayNum > MEAL_DATA.totalDays) {
+    brandProg.textContent = `42 天月子已完成 · 可随时回顾`;
+  } else {
+    brandProg.textContent = `42 天 6 餐分期食谱`;
+  }
+
+  // Hero 信息
+  const dateLabel = formatDayDate(dayObj.day);
+  document.getElementById('heroDayTitle').textContent = dateLabel
+    ? `${dayObj.title} · ${dateLabel}`
+    : dayObj.title;
+  document.getElementById('heroWeekBadge').textContent = weekObj.label;
+  document.getElementById('heroGoal').textContent = weekObj.goal;
+
+  const jumpBtn = document.getElementById('jumpTodayBtn');
+  if (todayNum && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays && todayNum !== currentDay) {
+    jumpBtn.classList.remove('hidden');
+  } else {
+    jumpBtn.classList.add('hidden');
+  }
+
+  // 周次条
+  const weekStrip = document.getElementById('weekStrip');
+  weekStrip.innerHTML = MEAL_DATA.weeks.map(w => `
+    <button type="button" class="week-pill ${w.week === dayObj.week ? 'active' : ''}" data-pick-week="${w.week}">
+      ${escapeHtml(w.label)}
+    </button>
+  `).join('');
+
+  // 本周 7 天条
+  const weekDays = MEAL_DATA.days.filter(d => d.week === dayObj.week);
+  const dayStrip = document.getElementById('dayStrip');
+  dayStrip.innerHTML = weekDays.map(d => {
+    const dt = formatDayDate(d.day);
+    const isToday = todayNum === d.day;
+    return `
+      <button type="button" role="tab" aria-selected="${d.day === currentDay}" class="day-cell ${d.day === currentDay ? 'active' : ''} ${isToday ? 'is-today' : ''}" data-pick-day="${d.day}">
+        <span class="d-sub">${dt || ('第' + d.dayInWeek + '天')}</span>
+        <span class="d-num">D${d.day}</span>
+      </button>
+    `;
+  }).join('');
+
+  // 本周注意事项
+  document.getElementById('noteKicker').textContent = `${weekObj.label}饮食重点 · ${weekObj.goal}`;
+  document.getElementById('noteSummary').textContent = weekObj.noteSummary || '点击展开本周注意事项';
+  document.getElementById('noteBody').innerHTML = weekObj.noteParagraphs.map(p => {
+    if (p.startsWith('五红汤做法')) {
+      return `<div class="recipe-box"><strong>五红汤做法：</strong>${escapeHtml(p.replace(/^五红汤做法[：:]?\s*/, ''))}</div>`;
+    }
+    return `<p>${escapeHtml(p)}</p>`;
+  }).join('');
+
+  // 6 餐列表
+  const activeMealKey = getCurrentMealKey();
+  const showNowHighlight = (todayNum === null || todayNum === currentDay);
+  let doneCount = 0;
+
+  const mealList = document.getElementById('mealList');
+  mealList.innerHTML = dayObj.meals.map(m => {
+    const checkId = `${dayObj.day}-${m.key}`;
+    const isDone = Boolean(state.checked[checkId]);
+    if (isDone) doneCount++;
+    const isNow = showNowHighlight && m.key === activeMealKey && !isDone;
+
+    const dishesHtml = m.dishes.map(dish => {
+      const chips = [];
+      if (dish.warn && dish.warnText) {
+        chips.push(`<span class="dish-chip is-warn">${escapeHtml(dish.name)}（${escapeHtml(dish.warnText)}）</span>`);
+      } else if (dish.warn) {
+        chips.push(`<span class="dish-chip is-warn">${escapeHtml(dish.name)}</span>`);
+      } else {
+        chips.push(`<span class="dish-chip">${escapeHtml(dish.name)}</span>`);
+      }
+      if (dish.alt) {
+        chips.push(`<span class="dish-chip is-alt">可换：${escapeHtml(dish.alt)}</span>`);
+      }
+      return chips.join('');
+    }).join('');
+
+    return `
+      <article class="meal-card ${isNow ? 'is-current' : ''} ${isDone ? 'is-done' : ''}">
+        <div class="meal-head">
+          <div class="meal-title-wrap">
+            <span class="meal-name">${escapeHtml(m.name)}</span>
+            <span class="meal-time">${escapeHtml(m.time)}</span>
+            ${isNow ? '<span class="meal-now-tag">当前餐次</span>' : ''}
+          </div>
+          <button type="button" class="check-btn" data-toggle-check="${checkId}" aria-pressed="${isDone}">
+            ${isDone ? '✓ 已吃' : '打卡'}
+          </button>
+        </div>
+        <div class="dish-flow">${dishesHtml || '<span class="dish-chip is-alt">未安排</span>'}</div>
+      </article>
+    `;
+  }).join('');
+
+  document.getElementById('dayCheckStats').textContent = `已完成 ${doneCount} / ${dayObj.meals.length} 餐`;
+  document.getElementById('toggleAllChecksBtn').textContent =
+    doneCount === dayObj.meals.length ? '取消今日打卡' : '标记今日全部已吃';
+
+  const memoEl = document.getElementById('dayMemo');
+  memoEl.value = state.memos[String(dayObj.day)] || '';
+}
+
+/* ---------- 渲染：本周总览 ---------- */
+function renderWeekOverview() {
+  const dayObj = getDayObj(currentDay);
+  const activeWeek = dayObj.week;
+
+  document.getElementById('overviewWeekStrip').innerHTML = MEAL_DATA.weeks.map(w => `
+    <button type="button" class="week-pill ${w.week === activeWeek ? 'active' : ''}" data-ov-week="${w.week}">
+      ${escapeHtml(w.label)} · ${escapeHtml(w.range)}
+    </button>
+  `).join('');
+
+  const weekDays = MEAL_DATA.days.filter(d => d.week === activeWeek);
+  document.getElementById('weekOverviewList').innerHTML = weekDays.map(d => {
+    const dt = formatDayDate(d.day);
+    const mains = ['breakfast', 'lunch', 'dinner'].map(k => {
+      const m = d.meals.find(x => x.key === k);
+      const txt = m ? m.dishes.map(x => x.name).join('、') : '';
+      return `<div><b>${m.name}：</b>${escapeHtml(txt)}</div>`;
+    }).join('');
+    const snacks = ['snack_am', 'snack_pm', 'snack_night']
+      .map(k => {
+        const found = d.meals.find(x => x.key === k);
+        return (found && found.dishes ? found.dishes : []).map(x => x.name).join('、');
+      })
+      .filter(Boolean)
+      .join(' / ');
+    return `
+      <button type="button" class="ov-card ${d.day === currentDay ? 'is-current-day' : ''}" data-jump-day="${d.day}">
+        <div class="ov-head">
+          <span class="ov-title">${escapeHtml(d.title)}${dt ? ' · ' + dt : ''}</span>
+          <span class="badge-accent">看详情 →</span>
+        </div>
+        <div class="ov-rows">
+          ${mains}
+          <div><b>三加餐：</b>${escapeHtml(snacks)}</div>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+/* ---------- 渲染：买菜清单 ---------- */
+function renderShop() {
+  const dayObj = getDayObj(currentDay);
+  const weekDays = MEAL_DATA.days.filter(d => d.week === dayObj.week);
+
+  document.getElementById('shopDaysGrid').innerHTML = weekDays.map(d => `
+    <button type="button" class="shop-day-btn ${shopPickedDays.has(d.day) ? 'picked' : ''}" data-shop-day="${d.day}">
+      D${d.day}
+    </button>
+  `).join('');
+
+  const mainCounts = new Map();
+  const snackCounts = new Map();
+  const pickedList = Array.from(shopPickedDays).sort((a, b) => a - b);
+
+  pickedList.forEach(dNum => {
+    const d = getDayObj(dNum);
+    d.meals.forEach(m => {
+      const target = m.kind === 'main' ? mainCounts : snackCounts;
+      m.dishes.forEach(dish => {
+        const key = dish.name.trim();
+        if (!key) return;
+        target.set(key, (target.get(key) || 0) + 1);
+      });
+    });
+  });
+
+  const renderGroup = (title, map) => {
+    if (map.size === 0) return '';
+    const items = Array.from(map.entries()).map(([name, cnt]) => {
+      const bought = Boolean(state.bought[name]);
+      return `
+        <button type="button" class="shop-item ${bought ? 'bought' : ''}" data-toggle-bought="${escapeHtml(name)}">
+          <span>${bought ? '✓ ' : ''}${escapeHtml(name)}</span>
+          ${cnt > 1 ? `<span class="shop-count">×${cnt}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+    return `
+      <div class="shop-group">
+        <h3><span>${title}</span><span class="shop-count">${map.size} 项</span></h3>
+        <div class="shop-items">${items}</div>
+      </div>
+    `;
+  };
+
+  const container = document.getElementById('shopResult');
+  if (pickedList.length === 0) {
+    container.innerHTML = '<div class="empty-state">请先在上方勾选至少 1 天，即可汇总菜品清单。</div>';
+    return;
+  }
+  container.innerHTML =
+    renderGroup('正餐菜品与主食', mainCounts) +
+    renderGroup('加餐汤羹与点心', snackCounts);
+}
+
+/* ---------- 渲染：搜索 ---------- */
+function renderSearch() {
+  const input = document.getElementById('searchInput');
+  const q = input.value.trim();
+  const clearBtn = document.getElementById('clearSearchBtn');
+  clearBtn.classList.toggle('hidden', !q);
+
+  const box = document.getElementById('searchResults');
+  if (!q) {
+    box.innerHTML = '<div class="empty-state">输入菜名或点上方快捷词，即可查找 42 天中所有安排该食材的日期。</div>';
+    return;
+  }
+
+  const hits = [];
+  const lowerQ = q.toLowerCase();
+  MEAL_DATA.days.forEach(d => {
+    const matchedMeals = [];
+    d.meals.forEach(m => {
+      const matched = m.dishes.filter(x => x.raw.toLowerCase().includes(lowerQ));
+      if (matched.length) {
+        matchedMeals.push(`${m.name}：${matched.map(x => x.raw).join('、')}`);
+      }
+    });
+    if (matchedMeals.length) {
+      hits.push({ day: d.day, title: d.title, week: d.week, text: matchedMeals.join(' ｜ ') });
+    }
+  });
+
+  if (hits.length === 0) {
+    box.innerHTML = `<div class="empty-state">42 天食谱中未找到包含「${escapeHtml(q)}」的菜品，可换个关键词试试。</div>`;
+    return;
+  }
+
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  box.innerHTML = hits.map(h => `
+    <button type="button" class="search-hit" data-jump-day="${h.day}">
+      <div class="search-hit-top">
+        <span>${escapeHtml(h.title)} · 第 ${h.week} 周</span>
+        <span style="color:var(--accent);font-weight:500;">查看 →</span>
+      </div>
+      <div class="search-hit-text">${escapeHtml(h.text).replace(re, '<mark>$1</mark>')}</div>
+    </button>
+  `).join('');
+}
+
+/* ---------- Tab 切换 ---------- */
+function switchTab(tab) {
+  currentTab = tab;
+  ['today', 'week', 'shop', 'search'].forEach(t => {
+    const sec = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
+    sec.classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.dock-btn').forEach(btn => {
+    btn.setAttribute('aria-selected', String(btn.dataset.tab === tab));
+  });
+  if (tab === 'today') renderToday();
+  if (tab === 'week') renderWeekOverview();
+  if (tab === 'shop') renderShop();
+  if (tab === 'search') renderSearch();
+  writeHash();
+}
+
+function selectDay(dayNum, alsoSwitchToday = false) {
+  currentDay = Math.max(1, Math.min(MEAL_DATA.totalDays, dayNum));
+  shopPickedDays = new Set([currentDay]);
+  if (alsoSwitchToday) {
+    switchTab('today');
+  } else {
+    renderToday();
+    writeHash();
+  }
+}
+
+/* ---------- 剪贴板复制 ---------- */
+async function copyText(text, successMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(successMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast(successMsg);
+  }
+}
+
+/* ---------- 事件绑定 ---------- */
+document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.themeMode = btn.dataset.themeMode;
+    saveState();
+    applyTheme();
+    const labelMap = { light: '已切为白天模式', auto: '已切为自动模式', dark: '已切为夜间护眼模式' };
+    showToast(labelMap[state.themeMode]);
+  });
+});
+
+document.querySelectorAll('.dock-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.getElementById('weekStrip').addEventListener('click', e => {
+  const btn = e.target.closest('[data-pick-week]');
+  if (!btn) return;
+  const w = Number(btn.dataset.pickWeek);
+  const firstDay = MEAL_DATA.days.find(d => d.week === w);
+  if (firstDay) selectDay(firstDay.day);
+});
+
+document.getElementById('dayStrip').addEventListener('click', e => {
+  const btn = e.target.closest('[data-pick-day]');
+  if (!btn) return;
+  selectDay(Number(btn.dataset.pickDay));
+});
+
+document.getElementById('noteToggle').addEventListener('click', () => {
+  const card = document.getElementById('noteCard');
+  const open = card.classList.toggle('open');
+  document.getElementById('noteToggle').setAttribute('aria-expanded', String(open));
+});
+
+document.getElementById('mealList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-toggle-check]');
+  if (!btn) return;
+  const id = btn.dataset.toggleCheck;
+  state.checked[id] = !state.checked[id];
+  saveState();
+  renderToday();
+});
+
+document.getElementById('toggleAllChecksBtn').addEventListener('click', () => {
+  const dayObj = getDayObj(currentDay);
+  const allDone = dayObj.meals.every(m => state.checked[`${dayObj.day}-${m.key}`]);
+  dayObj.meals.forEach(m => {
+    state.checked[`${dayObj.day}-${m.key}`] = !allDone;
+  });
+  saveState();
+  renderToday();
+});
+
+document.getElementById('dayMemo').addEventListener('input', e => {
+  state.memos[String(currentDay)] = e.target.value;
+  saveState();
+});
+
+document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+  const t = getTodayPostpartumDay();
+  if (t && t >= 1 && t <= MEAL_DATA.totalDays) selectDay(t);
+});
+
+document.getElementById('copyDayBtn').addEventListener('click', () => {
+  const d = getDayObj(currentDay);
+  const w = getWeekObj(d.week);
+  const lines = [
+    `【${d.title} · ${w.label}（${w.goal}）】`,
+    ...d.meals.map(m => `${m.name}（${m.time}）：${m.dishes.map(x => x.raw).join('、')}`)
+  ];
+  copyText(lines.join('\n'), '已复制今日菜单，可直接粘贴到微信');
+});
+
+/* 本周总览事件 */
+document.getElementById('overviewWeekStrip').addEventListener('click', e => {
+  const btn = e.target.closest('[data-ov-week]');
+  if (!btn) return;
+  const w = Number(btn.dataset.ovWeek);
+  const firstDay = MEAL_DATA.days.find(d => d.week === w);
+  if (firstDay) {
+    currentDay = firstDay.day;
+    renderWeekOverview();
+    writeHash();
+  }
+});
+
+document.getElementById('weekOverviewList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-jump-day]');
+  if (!btn) return;
+  selectDay(Number(btn.dataset.jumpDay), true);
+});
+
+/* 买菜清单事件 */
+document.getElementById('shopOnlyToday').addEventListener('click', () => {
+  shopPickedDays = new Set([currentDay]);
+  renderShop();
+});
+document.getElementById('shopTwoDays').addEventListener('click', () => {
+  shopPickedDays = new Set([currentDay, Math.min(MEAL_DATA.totalDays, currentDay + 1)]);
+  renderShop();
+});
+document.getElementById('shopWholeWeek').addEventListener('click', () => {
+  const w = getDayObj(currentDay).week;
+  shopPickedDays = new Set(MEAL_DATA.days.filter(d => d.week === w).map(d => d.day));
+  renderShop();
+});
+document.getElementById('shopDaysGrid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-shop-day]');
+  if (!btn) return;
+  const d = Number(btn.dataset.shopDay);
+  if (shopPickedDays.has(d)) shopPickedDays.delete(d);
+  else shopPickedDays.add(d);
+  renderShop();
+});
+document.getElementById('shopResult').addEventListener('click', e => {
+  const btn = e.target.closest('[data-toggle-bought]');
+  if (!btn) return;
+  const name = btn.dataset.toggleBought;
+  state.bought[name] = !state.bought[name];
+  saveState();
+  renderShop();
+});
+document.getElementById('copyShopBtn').addEventListener('click', () => {
+  const picked = Array.from(shopPickedDays).sort((a, b) => a - b);
+  if (!picked.length) return showToast('请先选择日期');
+  const mainSet = new Set();
+  const snackSet = new Set();
+  picked.forEach(dn => {
+    getDayObj(dn).meals.forEach(m => {
+      m.dishes.forEach(x => (m.kind === 'main' ? mainSet : snackSet).add(x.name));
+    });
+  });
+  const text = [
+    `【月子餐备菜清单：产后第 ${picked.join('、')} 天】`,
+    `正餐：${Array.from(mainSet).join('、')}`,
+    `加餐：${Array.from(snackSet).join('、')}`
+  ].join('\n');
+  copyText(text, '已复制买菜清单，可直接发微信');
+});
+
+/* 搜索事件 */
+document.getElementById('searchInput').addEventListener('input', renderSearch);
+document.getElementById('clearSearchBtn').addEventListener('click', () => {
+  const input = document.getElementById('searchInput');
+  input.value = '';
+  renderSearch();
+  input.focus();
+});
+document.getElementById('searchHotTags').addEventListener('click', e => {
+  const btn = e.target.closest('[data-q]');
+  if (!btn) return;
+  document.getElementById('searchInput').value = btn.dataset.q;
+  renderSearch();
+});
+document.getElementById('searchResults').addEventListener('click', e => {
+  const btn = e.target.closest('[data-jump-day]');
+  if (!btn) return;
+  selectDay(Number(btn.dataset.jumpDay), true);
+});
+
+/* 设置弹窗事件 */
+const modal = document.getElementById('settingsModal');
+function openSettings() {
+  lastFocusedEl = document.activeElement;
+  document.getElementById('birthDateInput').value = state.birthDate || '';
+  modal.classList.add('open');
+  document.getElementById('birthDateInput').focus();
+}
+function closeSettings() {
+  modal.classList.remove('open');
+  if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+}
+
+document.getElementById('openSettings').addEventListener('click', openSettings);
+modal.addEventListener('click', e => {
+  if (e.target === modal) closeSettings();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modal.classList.contains('open')) closeSettings();
+});
+
+document.querySelectorAll('[data-size-opt]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.textSize = btn.dataset.sizeOpt;
+    saveState();
+    applyTheme();
+  });
+});
+
+document.getElementById('clearDateBtn').addEventListener('click', () => {
+  state.birthDate = '';
+  document.getElementById('birthDateInput').value = '';
+  saveState();
+  renderToday();
+  showToast('已清除生产日期');
+});
+
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  const val = document.getElementById('birthDateInput').value;
+  state.birthDate = val;
+  saveState();
+  const todayNum = getTodayPostpartumDay();
+  if (todayNum && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays) {
+    currentDay = todayNum;
+    shopPickedDays = new Set([currentDay]);
+  }
+  closeSettings();
+  renderToday();
+  writeHash();
+  showToast('设置已保存');
+});
+
+/* ---------- 初始化 ---------- */
+(function init() {
+  applyTheme();
+  const fromHash = readHash();
+  const todayNum = getTodayPostpartumDay();
+  if (fromHash.day && fromHash.day >= 1 && fromHash.day <= MEAL_DATA.totalDays) {
+    currentDay = fromHash.day;
+  } else if (todayNum && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays) {
+    currentDay = todayNum;
+  } else {
+    currentDay = 1;
+  }
+  shopPickedDays = new Set([currentDay]);
+  switchTab(['today', 'week', 'shop', 'search'].includes(fromHash.tab) ? fromHash.tab : 'today');
+})();
+</script>
+</body>
+</html>

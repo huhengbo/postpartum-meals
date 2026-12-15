@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#faf6f0" id="metaThemeColor">
+<title>素笺食单 · 42 天月子餐</title>
+<style>
+  :root {
+    --sys-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --sys-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+    --font-scale: 1;
+
+    /* 方向 A：素笺食单（白天模式） */
+    color-scheme: light;
+    --bg: #faf6f0;
+    --surface: #ffffff;
+    --surface-soft: #f3ece2;
+    --surface-hover: #efe6d9;
+    --border: #e8ddd0;
+    --border-strong: #d8c6b2;
+    --ink: rgba(43, 33, 26, 0.92);
+    --ink-2: rgba(43, 33, 26, 0.64);
+    --ink-3: rgba(43, 33, 26, 0.44);
+    --accent: #b85d3b;
+    --accent-soft: #f5e5da;
+    --accent-ink: #ffffff;
+    --now-bg: #fff8f2;
+    --now-border: #dda385;
+    --now-shadow: 0 8px 22px rgba(184, 93, 59, 0.09);
+    --warn-bg: #fdebd8;
+    --warn-ink: #9c4a1a;
+    --done-bg: #e7f3ec;
+    --done-ink: #245c42;
+    --chip-bg: #faf6f0;
+    --chip-alt-border: #d7c7b6;
+    --dock-bg: rgba(250, 246, 240, 0.92);
+    --overlay: rgba(28, 22, 18, 0.42);
+    --shadow-sm: 0 2px 8px rgba(43, 33, 26, 0.04);
+  }
+
+  html[data-theme="dark"] {
+    /* 方向 D：月光夜读（夜间护眼色板，布局与 A 完全一致） */
+    color-scheme: dark;
+    --bg: #171513;
+    --surface: #23201d;
+    --surface-soft: #2c2824;
+    --surface-hover: #35302b;
+    --border: rgba(255, 245, 235, 0.11);
+    --border-strong: rgba(255, 245, 235, 0.2);
+    --ink: rgba(255, 255, 255, 0.87);
+    --ink-2: rgba(255, 255, 255, 0.62);
+    --ink-3: rgba(255, 255, 255, 0.44);
+    --accent: #e3a857;
+    --accent-soft: rgba(227, 168, 87, 0.15);
+    --accent-ink: #171513;
+    --now-bg: #2a241d;
+    --now-border: rgba(227, 168, 87, 0.46);
+    --now-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+    --warn-bg: rgba(227, 168, 87, 0.15);
+    --warn-ink: #f4c377;
+    --done-bg: rgba(125, 211, 168, 0.14);
+    --done-ink: #84d9ae;
+    --chip-bg: #1c1917;
+    --chip-alt-border: rgba(255, 245, 235, 0.22);
+    --dock-bg: rgba(23, 21, 19, 0.92);
+    --overlay: rgba(0, 0, 0, 0.62);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+  }
+
+  html[data-text-size="large"] {
+    --font-scale: 1.12;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sys-sans);
+    font-size: calc(15px * var(--font-scale));
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: max(14px, env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* 顶部栏：与纸面/暗底自然融合 */
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--sys-serif);
+    font-size: calc(22px * var(--font-scale));
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .brand-sub {
+    margin-top: 3px;
+    font-size: calc(12.5px * var(--font-scale));
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* 三态主题切换（白 / 自动 / 夜） */
+  .theme-seg {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .theme-seg button {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 28px;
+    transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+  }
+
+  .theme-seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 120ms ease;
+  }
+
+  .icon-btn:active, .theme-seg button:active, .btn:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover { background: var(--surface-soft); color: var(--ink); }
+    .theme-seg button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+  }
+
+  /* 今日定位状态条 */
+  .hero-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+  }
+
+  .hero-left {
+    min-width: 0;
+  }
+
+  .hero-day-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hero-day-title {
+    font-size: calc(16px * var(--font-scale));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge-accent {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-goal {
+    font-size: calc(12.5px * var(--font-scale));
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 34px;
+    white-space: nowrap;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+
+  .btn-pill.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  /* 周次横滑胶囊 */
+  .week-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .week-strip::-webkit-scrollbar { display: none; }
+
+  .week-pill {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: calc(13px * var(--font-scale));
+    font-weight: 500;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .week-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  /* 7天日期选择带 */
+  .day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .day-cell {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 7px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    min-height: 52px;
+    font-variant-numeric: tabular-nums;
+    transition: transform 120ms ease;
+  }
+
+  .day-cell:active { transform: scale(0.96); }
+
+  .day-cell .d-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.2;
+  }
+
+  .day-cell .d-num {
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .day-cell.active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .day-cell.active .d-sub,
+  .day-cell.active .d-num {
+    color: var(--accent-ink);
+  }
+
+  .day-cell.is-today::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .day-cell.active.is-today::after {
+    background: var(--accent-ink);
+  }
+
+  /* 本周注意事项折叠卡 */
+  .note-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .note-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  .note-toggle-main {
+    min-width: 0;
+  }
+
+  .note-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .note-summary {
+    font-size: calc(13px * var(--font-scale));
+    color: var(--ink-2);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .note-card.open .note-summary {
+    display: none;
+  }
+
+  .note-chevron {
+    font-size: 12px;
+    color: var(--ink-2);
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+  }
+
+  .note-card.open .note-chevron {
+    transform: rotate(180deg);
+  }
+
+  .note-body {
+    display: none;
+    padding: 0 14px 13px;
+    border-top: 1px solid var(--border);
+    font-size: calc(13.5px * var(--font-scale));
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  .note-card.open .note-body {
+    display: block;
+  }
+
+  .note-body p {
+    margin: 10px 0 0;
+    text-wrap: pretty;
+  }
+
+  .recipe-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: calc(13px * var(--font-scale));
+  }
+
+  /* 当日进度与操作条 */
+  .day-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-meta-bar button {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+
+  /* 6 餐卡片流（方向 A 核心骨架） */
+  .meal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .meal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    transition: opacity 160ms ease;
+  }
+
+  .meal-card.is-current {
+    background: var(--now-bg);
+    border-color: var(--now-border);
+    box-shadow: var(--now-shadow);
+  }
+
+  .meal-card.is-done {
+    opacity: 0.78;
+  }
+
+  .meal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .meal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .meal-name {
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .meal-time {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meal-now-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .check-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  }
+
+  .check-btn:active { transform: scale(0.95); }
+
+  .check-btn[aria-pressed="true"] {
+    background: var(--done-bg);
+    border-color: transparent;
+    color: var(--done-ink);
+    font-weight: 600;
+  }
+
+  .dish-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .dish-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: calc(14.5px * var(--font-scale));
+    line-height: 1.4;
+  }
+
+  .dish-chip.is-alt {
+    background: transparent;
+    border: 1px dashed var(--chip-alt-border);
+    color: var(--ink-2);
+    font-size: calc(13px * var(--font-scale));
+  }
+
+  .dish-chip.is-warn {
+    background: var(--warn-bg);
+    border-color: transparent;
+    color: var(--warn-ink);
+    font-size: calc(13.5px * var(--font-scale));
+    font-weight: 500;
+  }
+
+  /* 当日小记 */
+  .memo-box {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .memo-box label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+
+  .memo-box textarea {
+    width: 100%;
+    min-height: 62px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: calc(14px * var(--font-scale));
+    resize: vertical;
+  }
+
+  /* 本周总览视图 */
+  .week-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ov-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: border-color 150ms ease, transform 120ms ease;
+  }
+
+  .ov-card:active { transform: scale(0.99); }
+
+  .ov-card.is-current-day {
+    border-color: var(--now-border);
+    background: var(--now-bg);
+  }
+
+  .ov-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .ov-title {
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ov-rows {
+    display: grid;
+    gap: 4px;
+    font-size: calc(13px * var(--font-scale));
+    color: var(--ink-2);
+  }
+
+  .ov-rows b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* 买菜清单视图 */
+  .shop-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shop-controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .shop-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .shop-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .shop-day-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    border-radius: 9px;
+    padding: 7px 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .shop-day-btn.picked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .shop-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .shop-group h3 {
+    margin: 0 0 9px;
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .shop-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .shop-item {
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: calc(13.5px * var(--font-scale));
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+  }
+
+  .shop-item.bought {
+    background: var(--done-bg);
+    border-color: transparent;
+    color: var(--done-ink);
+    text-decoration: line-through;
+  }
+
+  .shop-count {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 搜索视图 */
+  .search-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .search-input-wrap {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-input {
+    flex: 1;
+    min-height: 42px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: calc(15px * var(--font-scale));
+  }
+
+  .search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .search-hit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .search-hit-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .search-hit-text {
+    font-size: calc(13.5px * var(--font-scale));
+    color: var(--ink-2);
+  }
+
+  .search-hit mark {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 0 3px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--ink-2);
+    font-size: calc(14px * var(--font-scale));
+  }
+
+  /* 底部固定拇指热区导航 Dock */
+  .dock-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 8px 14px max(10px, env(safe-area-inset-bottom));
+    background: var(--dock-bg);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+
+  .dock {
+    max-width: 508px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .dock-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    border-radius: 12px;
+    padding: 8px 4px;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+
+  .dock-btn:active { transform: scale(0.95); }
+
+  .dock-btn[aria-selected="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .dock-btn svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 设置弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--overlay);
+    display: none;
+    place-items: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal {
+    width: min(440px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .modal h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .field small {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .field input[type="date"] {
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 15px;
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .seg-opt {
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .seg-opt[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* 轻提示 Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: #2b211a;
+    color: #faf6f0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 180ms ease, transform 180ms ease;
+    white-space: nowrap;
+  }
+
+  html[data-theme="dark"] .toast {
+    background: #332d27;
+    color: rgba(255, 255, 255, 0.92);
+    border-color: rgba(227, 168, 87, 0.35);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>素笺食单</h1>
+        <div class="brand-sub">
+          <span id="brandProgress">42 天月子餐 · 6 餐分期</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="theme-seg" role="group" aria-label="显示模式">
+          <button type="button" data-theme-mode="light" aria-pressed="false">白</button>
+          <button type="button" data-theme-mode="auto" aria-pressed="true">自动</button>
+          <button type="button" data-theme-mode="dark" aria-pressed="false">夜</button>
+        </div>
+        <button type="button" class="icon-btn" id="openSettings" aria-label="日期与字号设置" title="日期与字号设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 视图 1：今日食谱 -->
+    <section id="viewToday" aria-label="今日食谱">
+      <div class="hero-strip">
+        <div class="hero-left">
+          <div class="hero-day-line">
+            <span class="hero-day-title" id="heroDayTitle">产后第 1 天</span>
+            <span class="badge-accent" id="heroWeekBadge">第 1 周</span>
+          </div>
+          <div class="hero-goal" id="heroGoal">排恶露 + 促进伤口愈合</div>
+        </div>
+        <div class="hero-right">
+          <button type="button" class="btn-pill hidden" id="jumpTodayBtn">回到今天</button>
+          <button type="button" class="btn-pill" id="copyDayBtn">复制菜单</button>
+        </div>
+      </div>
+
+      <nav class="week-strip" id="weekStrip" aria-label="选择周次"></nav>
+      <div class="day-strip" id="dayStrip" role="tablist" aria-label="选择本周天数"></div>
+
+      <div class="note-card" id="noteCard">
+        <button type="button" class="note-toggle" id="noteToggle" aria-expanded="false">
+          <div class="note-toggle-main">
+            <div class="note-kicker" id="noteKicker">第 1 周饮食重点与注意事项</div>
+            <div class="note-summary" id="noteSummary"></div>
+          </div>
+          <span class="note-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="note-body" id="noteBody"></div>
+      </div>
+
+      <div class="day-meta-bar">
+        <span id="dayCheckStats">已完成 0 / 6 餐</span>
+        <button type="button" id="toggleAllChecksBtn">标记今日全部已吃</button>
+      </div>
+
+      <div class="meal-list" id="mealList">
+        <div class="empty-state">如未能加载菜品或无法点击切换，说明当前微信文件预览器禁用了脚本：请点右上角「···」选择用系统浏览器打开，或部署为网页链接在微信内打开。</div>
+      </div>
+
+      <div class="memo-box">
+        <label for="dayMemo">今日饮食备注（自动保存在本机）</label>
+        <textarea id="dayMemo" placeholder="记录今天实际吃了什么、宝宝或身体反应（例如：鲫鱼汤微胀，明天改清汤）"></textarea>
+      </div>
+    </section>
+
+    <!-- 视图 2：本周总览 -->
+    <section id="viewWeek" class="hidden" aria-label="本周总览">
+      <nav class="week-strip" id="overviewWeekStrip" aria-label="总览周次选择"></nav>
+      <div class="week-overview" id="weekOverviewList"></div>
+    </section>
+
+    <!-- 视图 3：买菜清单 -->
+    <section id="viewShop" class="hidden" aria-label="买菜备料清单">
+      <div class="shop-panel">
+        <div class="shop-controls">
+          <div class="shop-quick">
+            <button type="button" class="btn-pill" id="shopOnlyToday">仅当前天</button>
+            <button type="button" class="btn-pill" id="shopTwoDays">连看 2 天</button>
+            <button type="button" class="btn-pill" id="shopWholeWeek">本周 7 天</button>
+            <button type="button" class="btn-pill primary" id="copyShopBtn">复制清单</button>
+          </div>
+          <div class="shop-days-grid" id="shopDaysGrid"></div>
+        </div>
+        <div id="shopResult"></div>
+      </div>
+    </section>
+
+    <!-- 视图 4：搜索 -->
+    <section id="viewSearch" class="hidden" aria-label="搜索菜品">
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <input type="search" id="searchInput" class="search-input" placeholder="搜菜名、食材或注意事项，如：五红汤、鲫鱼、猪肝">
+          <button type="button" class="btn-pill hidden" id="clearSearchBtn">清空</button>
+        </div>
+        <div class="search-tags" id="searchHotTags">
+          <button type="button" class="btn-pill" data-q="五红汤">五红汤</button>
+          <button type="button" class="btn-pill" data-q="鲫鱼">鲫鱼</button>
+          <button type="button" class="btn-pill" data-q="堵奶">易堵奶提醒</button>
+          <button type="button" class="btn-pill" data-q="猪肝">猪肝</button>
+          <button type="button" class="btn-pill" data-q="排骨">排骨汤</button>
+          <button type="button" class="btn-pill" data-q="牛肉">牛肉</button>
+        </div>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+  </div>
+
+  <!-- 底部拇指导航 Dock -->
+  <nav class="dock-wrap" aria-label="主导航">
+    <div class="dock" role="tablist">
+      <button type="button" class="dock-btn" role="tab" data-tab="today" aria-selected="true">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>今日食谱</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" data-tab="week" aria-selected="false">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="9" y1="4" x2="9" y2="20"></line></svg>
+        <span>本周总览</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" data-tab="shop" aria-selected="false">
+        <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"></path><circle cx="9" cy="19" r="1.5"></circle><circle cx="18" cy="19" r="1.5"></circle><path d="M6 6L5 3H2"></path></svg>
+        <span>买菜清单</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" data-tab="search" aria-selected="false">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
+        <span>搜索</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 设置弹窗：生产日期 & 字号 -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <h2 id="settingsTitle">日期与阅读设置</h2>
+      <div class="field">
+        <label for="birthDateInput">生产日期（产后第 1 天）</label>
+        <input type="date" id="birthDateInput">
+        <small>设置后，每次打开网页将自动定位到今天对应的产后天数与日期。</small>
+      </div>
+      <div class="field">
+        <label>字号大小</label>
+        <div class="seg-row">
+          <button type="button" class="seg-opt" data-size-opt="normal" aria-pressed="true">标准字号</button>
+          <button type="button" class="seg-opt" data-size-opt="large" aria-pressed="false">长辈大字</button>
+        </div>
+      </div>
+      <div class="field">
+        <small id="autoThemeHint">「自动」模式会跟随手机系统深浅色，并在 19:00 至次日 06:30 自动切换护眼夜间色板。</small>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-pill" id="clearDateBtn">清除日期</button>
+        <button type="button" class="btn-pill primary" id="saveSettingsBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const MEAL_DATA = {"title":"42 天月子餐食谱","sourceFile":"崔玉涛42天月子餐食谱-1.xlsx","generatedAt":"2026-12-15 17:37","totalDays":42,"weeks":[{"week":1,"label":"第 1 周","goal":"排恶露 + 促进伤口愈合","range":"1–7 天","noteSummary":"因产后体力消耗大、肠胃虚弱没有食欲，饮食应以清淡易消化为主，不要大补以防堵奶、便秘。第一…","noteParagraphs":["因产后体力消耗大、肠胃虚弱没有食欲，饮食应以清淡易消化为主，不要大补以防堵奶、便秘。第一周食谱主要是把多余的水分和毒素以及恶露排出体外。前2天以流食和半流食为主。"]},{"week":2,"label":"第 2 周","goal":"排水肿 + 调理脾胃","range":"8–14 天","noteSummary":"第二周伤口基本愈合，经过一周的清淡饮食，恶露、水肿情况基本好转，但仍需要继续排恶露、水肿…","noteParagraphs":["第二周伤口基本愈合，经过一周的清淡饮食，恶露、水肿情况基本好转，但仍需要继续排恶露、水肿，并在此基础上适当摄入一些补血食材，为增加奶水做准备，可以加一些红枣、黑芝麻、木耳、猪肝、猪蹄、鲫鱼等。需要注意的是，催奶汤的饮用要逐渐增加，以不引起乳房胀痛为原则。"]},{"week":3,"label":"第 3 周","goal":"催乳黄金期","range":"15–21 天","noteSummary":"产后第三周需要补充营养来恢复体力，饮食以催乳为主。食材可选紫米、红小豆、花生、红枣、猪蹄…","noteParagraphs":["产后第三周需要补充营养来恢复体力，饮食以催乳为主。食材可选紫米、红小豆、花生、红枣、猪蹄、猪心等补血又不油腻的食物。食谱中加入五红汤、鲫鱼汤、猪蹄汤等汤水来增加泌乳量，并保证每天摄入2000ml以上的水（含牛奶、汤水），毕竟母乳是水做的。适当吃些新鲜水果蔬菜，也有利于新妈妈组织修复和分泌乳汁，还可以预防便秘。","五红汤做法：红小豆、红皮花生、红枣、枸杞、红糖按重量 5:2:2:1:1 的比例炖煮；容器用砂锅最好，其次是隔水炖或电饭煲，炖煮时间1小时，红糖最后五分钟加入；如果炖出来做两餐加餐，食材多放一些、水多放些，当水喝，汤料也要吃；如果喝了有上火的感觉，就停三天再继续吃。"]},{"week":4,"label":"第 4 周","goal":"补气血 + 恢复气色","range":"22–28 天","noteSummary":"产后第四周要壮腰补肾、补气血。着重补充膳食纤维和维生素，帮助妈妈排出肠道中的有害物质，防…","noteParagraphs":["产后第四周要壮腰补肾、补气血。着重补充膳食纤维和维生素，帮助妈妈排出肠道中的有害物质，防治产后便秘，促进宝妈食欲等。同时还应继续适量进补汤水，以保证宝妈们的奶水质量，可以选择猪蹄、花生、鲜鱼、鸡肉等作为煲制汤水的材料。"]},{"week":5,"label":"第 5 周","goal":"通乳不堵奶 + 高营养密度","range":"29–35 天","noteSummary":"这时候，宝妈的身体基本上恢复了，为了不影响乳汁分泌，在食材的选择上依然要有利于通乳下奶，…","noteParagraphs":["这时候，宝妈的身体基本上恢复了，为了不影响乳汁分泌，在食材的选择上依然要有利于通乳下奶，同时注意调养气血。"]},{"week":6,"label":"第 6 周","goal":"补钙冲刺 + 体力恢复","range":"36–42 天","noteSummary":"产后妈妈容易缺少钙质，除了正常饮食外，可适当增加奶制品、豆制品来补充。","noteParagraphs":["产后妈妈容易缺少钙质，除了正常饮食外，可适当增加奶制品、豆制品来补充。"]}],"days":[{"day":1,"week":1,"dayInWeek":1,"title":"产后第 1 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小米南瓜粥","alt":"","warn":false,"raw":"小米南瓜粥"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"蔬菜肉沫粥，香菇青菜","warn":false,"warnText":"","raw":"米饭(蔬菜肉沫粥，香菇青菜)"},{"name":"少油蛋花汤","alt":"","warn":true,"raw":"少油蛋花汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"银耳山药羹","alt":"","warn":false,"raw":"银耳山药羹"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"青菜肉沫面","alt":"炒空心菜","warn":false,"warnText":"","raw":"青菜肉沫面（炒空心菜）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"藕粉羹","alt":"","warn":false,"raw":"藕粉羹"}]}]},{"day":2,"week":1,"dayInWeek":2,"title":"产后第 2 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"紫米粥","alt":"水煮蛋，蚝油生菜","warn":false,"warnText":"","raw":"紫米粥（水煮蛋，蚝油生菜）"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"鸡蛋羹","alt":"小馄饨","warn":false,"warnText":"","raw":"鸡蛋羹（小馄饨）"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"西红柿面条","alt":"","warn":false,"raw":"西红柿面条"},{"name":"娃娃菜","alt":"","warn":false,"raw":"娃娃菜"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"南瓜羹","alt":"","warn":false,"raw":"南瓜羹"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"瘦肉粥","alt":"","warn":false,"raw":"瘦肉粥"},{"name":"虾仁冬瓜","alt":"","warn":false,"raw":"虾仁冬瓜"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"红豆汤","alt":"银耳羹","warn":false,"warnText":"","raw":"红豆汤（银耳羹）"}]}]},{"day":3,"week":1,"dayInWeek":3,"title":"产后第 3 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蔬菜肉沫粥","alt":"","warn":false,"raw":"蔬菜肉沫粥"},{"name":"小馒头","alt":"","warn":false,"raw":"小馒头"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"银耳山药羹","alt":"","warn":false,"raw":"银耳山药羹"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"蔬菜鸡肉面","alt":"","warn":false,"raw":"蔬菜鸡肉面"},{"name":"木耳肉丝","alt":"","warn":false,"raw":"木耳肉丝"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"面条","alt":"小米或黑米粥","warn":false,"warnText":"","raw":"面条（小米或黑米粥）"},{"name":"芹菜肉沫","alt":"","warn":false,"raw":"芹菜肉沫"},{"name":"清炒时蔬","alt":"清炒油麦","warn":false,"warnText":"","raw":"清炒时蔬（清炒油麦）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"红豆汤","alt":"","warn":false,"raw":"红豆汤"}]}]},{"day":4,"week":1,"dayInWeek":4,"title":"产后第 4 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"黑米百合粥","alt":"","warn":false,"raw":"黑米百合粥"},{"name":"水煮蛋","alt":"三鲜包，鸡蛋羹","warn":false,"warnText":"","raw":"水煮蛋（三鲜包，鸡蛋羹）"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"火龙果","alt":"","warn":false,"raw":"火龙果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"丝瓜肉沫","alt":"","warn":false,"raw":"丝瓜肉沫"},{"name":"木耳山药","alt":"","warn":false,"raw":"木耳山药"},{"name":"蔬菜蛋汤","alt":"","warn":false,"raw":"蔬菜蛋汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"酸奶","alt":"","warn":false,"raw":"酸奶"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"青菜面","warn":false,"warnText":"","raw":"米饭（青菜面）"},{"name":"三色虾仁","alt":"香菇肉片","warn":false,"warnText":"","raw":"三色虾仁（香菇肉片）"},{"name":"西蓝花","alt":"清炒时蔬","warn":false,"warnText":"","raw":"西蓝花（清炒时蔬）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"小米南瓜粥","alt":"","warn":false,"raw":"小米南瓜粥"}]}]},{"day":5,"week":1,"dayInWeek":5,"title":"产后第 5 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"番茄鸡蛋面","alt":"黑米粥","warn":false,"warnText":"","raw":"番茄鸡蛋面（黑米粥）"},{"name":"豆沙包","alt":"奶黄包","warn":false,"warnText":"","raw":"豆沙包（奶黄包）"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"黑米饭，紫薯饭，杂粮饭等","warn":false,"warnText":"","raw":"米饭（黑米饭，紫薯饭，杂粮饭等）"},{"name":"鸡胸肉","alt":"","warn":false,"raw":"鸡胸肉"},{"name":"西葫芦","alt":"","warn":false,"raw":"西葫芦"},{"name":"番茄蛋汤","alt":"","warn":false,"raw":"番茄蛋汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"银耳山药羹","alt":"","warn":false,"raw":"银耳山药羹"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"小米南瓜粥，肉丝面","warn":false,"warnText":"","raw":"米饭（小米南瓜粥，肉丝面）"},{"name":"虾仁滑蛋","alt":"","warn":false,"raw":"虾仁滑蛋"},{"name":"清炒时蔬","alt":"包菜","warn":false,"warnText":"","raw":"清炒时蔬（包菜）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"银耳莲子羹","alt":"红豆燕麦粥","warn":false,"warnText":"","raw":"银耳莲子羹（红豆燕麦粥）"}]}]},{"day":6,"week":1,"dayInWeek":6,"title":"产后第 6 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"香菇瘦肉粥","alt":"银耳小米粥","warn":false,"warnText":"","raw":"香菇瘦肉粥（银耳小米粥）"},{"name":"全麦面包","alt":"","warn":false,"raw":"全麦面包"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"紫米饭","warn":false,"warnText":"","raw":"米饭（紫米饭）"},{"name":"冬瓜虾仁","alt":"香菇炒肉","warn":false,"warnText":"","raw":"冬瓜虾仁（香菇炒肉）"},{"name":"番茄丝瓜蛋汤","alt":"菠菜猪肝汤","warn":false,"warnText":"","raw":"番茄丝瓜蛋汤（菠菜猪肝汤）"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"小米粥","alt":"","warn":false,"raw":"小米粥"},{"name":"彩椒肉丝","alt":"豆芽炒肉丝，虾仁滑蛋","warn":false,"warnText":"","raw":"彩椒肉丝（豆芽炒肉丝，虾仁滑蛋）"},{"name":"清炒时蔬","alt":"菠菜，莴苣","warn":false,"warnText":"","raw":"清炒时蔬（菠菜，莴苣）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"藕粉羹","alt":"奶黄包，牛角包","warn":false,"warnText":"","raw":"藕粉羹（奶黄包，牛角包）"}]}]},{"day":7,"week":1,"dayInWeek":7,"title":"产后第 7 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"鸡蛋蔬菜面","alt":"","warn":false,"raw":"鸡蛋蔬菜面"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"红豆饭","warn":false,"warnText":"","raw":"米饭（红豆饭）"},{"name":"木耳肉丝","alt":"","warn":false,"raw":"木耳肉丝"},{"name":"清炒上海青","alt":"","warn":false,"raw":"清炒上海青"},{"name":"紫菜虾仁汤","alt":"","warn":false,"raw":"紫菜虾仁汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"南瓜羹","alt":"水果","warn":false,"warnText":"","raw":"南瓜羹（水果）"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"鸡蛋面，红薯粥","warn":false,"warnText":"","raw":"米饭（鸡蛋面，红薯粥）"},{"name":"芹菜牛肉","alt":"","warn":false,"raw":"芹菜牛肉"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"银耳莲子羹","alt":"鸡蛋羹","warn":false,"warnText":"","raw":"银耳莲子羹（鸡蛋羹）"}]}]},{"day":8,"week":2,"dayInWeek":1,"title":"产后第 8 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"黑豆粥","alt":"","warn":false,"raw":"黑豆粥"},{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"},{"name":"蒸紫薯","alt":"","warn":false,"raw":"蒸紫薯"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"银耳山药羹","alt":"","warn":false,"raw":"银耳山药羹"},{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"紫米饭","warn":false,"warnText":"","raw":"米饭（紫米饭）"},{"name":"木耳炒肉片","alt":"","warn":false,"raw":"木耳炒肉片"},{"name":"炒菠菜","alt":"","warn":false,"raw":"炒菠菜"},{"name":"冬瓜虾仁汤","alt":"","warn":false,"raw":"冬瓜虾仁汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"南瓜粥","warn":false,"warnText":"","raw":"米饭（南瓜粥）"},{"name":"芹菜炒肉","alt":"","warn":false,"raw":"芹菜炒肉"},{"name":"清炒娃娃菜","alt":"","warn":false,"raw":"清炒娃娃菜"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"银耳枸杞羹","alt":"","warn":false,"raw":"银耳枸杞羹"}]}]},{"day":9,"week":2,"dayInWeek":2,"title":"产后第 9 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"时蔬虾仁面","alt":"","warn":false,"raw":"时蔬虾仁面"},{"name":"素菜包","alt":"","warn":false,"raw":"素菜包"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"山药紫薯羹","alt":"","warn":false,"raw":"山药紫薯羹"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"红豆饭","warn":false,"warnText":"","raw":"米饭（红豆饭）"},{"name":"藕片肉丝","alt":"","warn":false,"raw":"藕片肉丝"},{"name":"炒西兰花","alt":"","warn":false,"raw":"炒西兰花"},{"name":"玉米排骨汤","alt":"","warn":false,"raw":"玉米排骨汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"面条或粥","warn":false,"warnText":"","raw":"米饭（面条或粥）"},{"name":"荷兰豆炒肉丝","alt":"或自行发挥","warn":false,"warnText":"","raw":"荷兰豆炒肉丝（或自行发挥）"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]}]},{"day":10,"week":2,"dayInWeek":3,"title":"产后第 10 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"南瓜粥","alt":"","warn":false,"raw":"南瓜粥"},{"name":"蒸鸡蛋","alt":"","warn":false,"raw":"蒸鸡蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"糙米饭","alt":"","warn":false,"raw":"糙米饭"},{"name":"平菇肉片","alt":"","warn":false,"raw":"平菇肉片"},{"name":"虾仁冬瓜","alt":"","warn":false,"raw":"虾仁冬瓜"},{"name":"鲫鱼豆腐汤","alt":"","warn":true,"warnText":"待定，易堵奶","raw":"鲫鱼豆腐汤（待定，易堵奶）"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"红豆百合羹","alt":"红枣银耳羹","warn":false,"warnText":"","raw":"红豆百合羹（红枣银耳羹）"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"馒头","alt":"配个粥","warn":false,"warnText":"","raw":"馒头（配个粥）"},{"name":"鸡翅","alt":"","warn":false,"raw":"鸡翅"},{"name":"清炒西兰花","alt":"","warn":false,"raw":"清炒西兰花"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"红枣莲子粥","alt":"","warn":false,"raw":"红枣莲子粥"},{"name":"奶黄包","alt":"","warn":false,"raw":"奶黄包"}]}]},{"day":11,"week":2,"dayInWeek":4,"title":"产后第 11 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"红豆粥","alt":"","warn":false,"raw":"红豆粥"},{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"},{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"芹菜炒牛肉","alt":"","warn":false,"raw":"芹菜炒牛肉"},{"name":"家常豆腐","alt":"","warn":false,"raw":"家常豆腐"},{"name":"菌菇肉汤","alt":"","warn":false,"raw":"菌菇肉汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"青菜面或牛肉面","warn":false,"warnText":"","raw":"米饭（青菜面或牛肉面）"},{"name":"黄瓜炒肉","alt":"","warn":false,"raw":"黄瓜炒肉"},{"name":"土豆丝","alt":"","warn":false,"raw":"土豆丝"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"山药紫米羹","alt":"","warn":false,"raw":"山药紫米羹"}]}]},{"day":12,"week":2,"dayInWeek":5,"title":"产后第 12 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小米红枣粥","alt":"","warn":false,"raw":"小米红枣粥"},{"name":"蔬菜饼","alt":"","warn":false,"raw":"蔬菜饼"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"黑米饭","alt":"","warn":false,"raw":"黑米饭"},{"name":"洋葱肉片","alt":"","warn":false,"raw":"洋葱肉片"},{"name":"玉米排骨汤","alt":"","warn":false,"raw":"玉米排骨汤"},{"name":"清炒卷心菜","alt":"","warn":false,"raw":"清炒卷心菜"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"南瓜羹","alt":"","warn":false,"raw":"南瓜羹"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"鸡蛋面","alt":"","warn":false,"raw":"鸡蛋面"},{"name":"芹菜炒香干","alt":"","warn":false,"raw":"芹菜炒香干"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"坚果藕粉羹","alt":"","warn":false,"raw":"坚果藕粉羹"}]}]},{"day":13,"week":2,"dayInWeek":6,"title":"产后第 13 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"红豆粥","alt":"","warn":false,"raw":"红豆粥"},{"name":"蒸鸡蛋","alt":"","warn":false,"raw":"蒸鸡蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"黑米糕或红枣糕","alt":"","warn":false,"raw":"黑米糕或红枣糕"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"红米饭","alt":"","warn":false,"raw":"红米饭"},{"name":"番茄萝卜炖牛肉","alt":"","warn":false,"raw":"番茄萝卜炖牛肉"},{"name":"清炒娃娃菜","alt":"","warn":false,"raw":"清炒娃娃菜"},{"name":"猪肝菠菜汤","alt":"","warn":false,"raw":"猪肝菠菜汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"红糖鸡蛋","alt":"","warn":false,"raw":"红糖鸡蛋"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"小米粥","alt":"","warn":false,"raw":"小米粥"},{"name":"炒莴苣或炒蔬菜","alt":"","warn":false,"raw":"炒莴苣或炒蔬菜"},{"name":"红烧鸡翅","alt":"","warn":false,"raw":"红烧鸡翅"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"藕粉羹或黑芝麻糊","alt":"","warn":false,"raw":"藕粉羹或黑芝麻糊"}]}]},{"day":14,"week":2,"dayInWeek":7,"title":"产后第 14 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蔬菜肉沫粥","alt":"","warn":false,"raw":"蔬菜肉沫粥"},{"name":"豆沙包","alt":"","warn":false,"raw":"豆沙包"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"红烧鲫鱼或土豆炖牛肉","alt":"","warn":false,"raw":"红烧鲫鱼或土豆炖牛肉"},{"name":"炒蔬菜","alt":"","warn":false,"raw":"炒蔬菜"},{"name":"西红柿蛋汤","alt":"","warn":false,"raw":"西红柿蛋汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"银耳百合汤","alt":"","warn":false,"raw":"银耳百合汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"红薯杂粮饭","alt":"","warn":false,"raw":"红薯杂粮饭"},{"name":"胡萝卜肉丝","alt":"","warn":false,"raw":"胡萝卜肉丝"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"小米红枣粥","alt":"","warn":false,"raw":"小米红枣粥"}]}]},{"day":15,"week":3,"dayInWeek":1,"title":"产后第 15 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小馄饨","alt":"或八宝粥，鸡蛋饼","warn":false,"warnText":"","raw":"小馄饨（或八宝粥，鸡蛋饼）"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"番茄炒蛋","alt":"或蔬菜","warn":false,"warnText":"","raw":"番茄炒蛋（或蔬菜）"},{"name":"土豆炖鸡块","alt":"","warn":false,"raw":"土豆炖鸡块"},{"name":"汤","alt":"","warn":true,"warnText":"猪蹄汤待定，易堵奶","raw":"汤（猪蹄汤待定，易堵奶）"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"面条","alt":"","warn":false,"raw":"面条"},{"name":"红烧鸡翅中","alt":"","warn":false,"raw":"红烧鸡翅中"},{"name":"娃娃菜","alt":"","warn":false,"raw":"娃娃菜"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"红豆薏仁汤","alt":"银耳花生牛奶，蛋挞，地瓜小汤圆","warn":false,"warnText":"","raw":"红豆薏仁汤（银耳花生牛奶，蛋挞，地瓜小汤圆）"}]}]},{"day":16,"week":3,"dayInWeek":2,"title":"产后第 16 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蘑菇鸡汤面","alt":"","warn":false,"raw":"蘑菇鸡汤面"},{"name":"蒸红薯","alt":"","warn":false,"raw":"蒸红薯"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"糙米饭","alt":"","warn":false,"raw":"糙米饭"},{"name":"鲫鱼豆腐","alt":"","warn":false,"raw":"鲫鱼豆腐"},{"name":"香菇青菜","alt":"","warn":false,"raw":"香菇青菜"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"排骨汤面","alt":"","warn":false,"raw":"排骨汤面"},{"name":"虾仁蒸蛋","alt":"","warn":false,"raw":"虾仁蒸蛋"},{"name":"清炒南瓜片","alt":"","warn":false,"raw":"清炒南瓜片"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"桂圆银耳羹","warn":false,"warnText":"","raw":"黑芝麻糊（桂圆银耳羹）"}]}]},{"day":17,"week":3,"dayInWeek":3,"title":"产后第 17 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"花生杂粮粥","alt":"","warn":false,"raw":"花生杂粮粥"},{"name":"南瓜饼","alt":"蒸鸡蛋","warn":false,"warnText":"","raw":"南瓜饼（蒸鸡蛋）"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"玉米排骨汤","alt":"","warn":false,"raw":"玉米排骨汤"},{"name":"山药炒木耳","alt":"","warn":false,"raw":"山药炒木耳"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"牛肉面","alt":"","warn":false,"raw":"牛肉面"},{"name":"清炒时蔬","alt":"或炒豆芽","warn":false,"warnText":"","raw":"清炒时蔬（或炒豆芽）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"八宝粥或小米南瓜粥或牛奶燕麦粥，豆沙包","alt":"","warn":false,"raw":"八宝粥或小米南瓜粥或牛奶燕麦粥，豆沙包"}]}]},{"day":18,"week":3,"dayInWeek":4,"title":"产后第 18 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"},{"name":"南瓜饼","alt":"","warn":false,"raw":"南瓜饼"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"紫米饭","alt":"","warn":false,"raw":"紫米饭"},{"name":"木耳肉片","alt":"","warn":false,"raw":"木耳肉片"},{"name":"花生猪蹄汤","alt":"看情况","warn":false,"warnText":"","raw":"花生猪蹄汤（看情况）"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"虾仁炒黄瓜","alt":"","warn":false,"raw":"虾仁炒黄瓜"},{"name":"青椒牛柳","alt":"","warn":false,"raw":"青椒牛柳"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"藕粉羹","alt":"","warn":false,"raw":"藕粉羹"},{"name":"全麦面包","alt":"","warn":false,"raw":"全麦面包"}]}]},{"day":19,"week":3,"dayInWeek":5,"title":"产后第 19 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"核桃花生红枣粥","alt":"","warn":false,"raw":"核桃花生红枣粥"},{"name":"鲜肉包或鸡蛋饼","alt":"","warn":false,"raw":"鲜肉包或鸡蛋饼"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"玉米饭","alt":"水果玉米","warn":false,"warnText":"","raw":"玉米饭（水果玉米）"},{"name":"白玉菇炒肉丝","alt":"或炒牛肉","warn":false,"warnText":"","raw":"白玉菇炒肉丝（或炒牛肉）"},{"name":"香菇青菜","alt":"","warn":false,"raw":"香菇青菜"},{"name":"丝瓜汤","alt":"","warn":false,"raw":"丝瓜汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"或粥","warn":false,"warnText":"","raw":"米饭（或粥）"},{"name":"莴苣肉片","alt":"","warn":false,"raw":"莴苣肉片"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"素包子","alt":"","warn":false,"raw":"素包子"},{"name":"牛奶","alt":"或小馄饨","warn":false,"warnText":"","raw":"牛奶（或小馄饨）"}]}]},{"day":20,"week":3,"dayInWeek":6,"title":"产后第 20 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蔬菜鸡蛋面","alt":"","warn":false,"raw":"蔬菜鸡蛋面"},{"name":"蒸玉米","alt":"","warn":false,"raw":"蒸玉米"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"肉沫茄子","alt":"","warn":false,"raw":"肉沫茄子"},{"name":"炒西葫芦","alt":"","warn":false,"raw":"炒西葫芦"},{"name":"虾仁豆腐汤","alt":"","warn":false,"raw":"虾仁豆腐汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"小米粥","alt":"","warn":false,"raw":"小米粥"},{"name":"土豆饼","alt":"","warn":false,"raw":"土豆饼"},{"name":"西芹炒香干","alt":"或蔬菜","warn":false,"warnText":"","raw":"西芹炒香干（或蔬菜）"},{"name":"炒猪肝","alt":"或鸡丁","warn":false,"warnText":"","raw":"炒猪肝（或鸡丁）"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"},{"name":"豆沙包","alt":"","warn":false,"raw":"豆沙包"}]}]},{"day":21,"week":3,"dayInWeek":7,"title":"产后第 21 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"银耳粥","alt":"","warn":false,"raw":"银耳粥"},{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"},{"name":"鸡蛋","alt":"","warn":false,"raw":"鸡蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"土豆烧鸡","alt":"或红烧鱼块","warn":false,"warnText":"","raw":"土豆烧鸡（或红烧鱼块）"},{"name":"蔬菜豆腐汤","alt":"","warn":false,"raw":"蔬菜豆腐汤"},{"name":"清炒土豆丝","alt":"或蔬菜","warn":false,"warnText":"","raw":"清炒土豆丝（或蔬菜）"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"甜椒牛肉丝","alt":"","warn":false,"raw":"甜椒牛肉丝"},{"name":"清炒菠菜","alt":"","warn":false,"raw":"清炒菠菜"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"核桃紫米粥","alt":"或燕麦酸奶","warn":false,"warnText":"","raw":"核桃紫米粥（或燕麦酸奶）"}]}]},{"day":22,"week":4,"dayInWeek":1,"title":"产后第 22 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小米南瓜粥","alt":"","warn":false,"raw":"小米南瓜粥"},{"name":"肉沫炖蛋","alt":"或包子","warn":false,"warnText":"","raw":"肉沫炖蛋（或包子）"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"红烧鸡翅中","alt":"","warn":false,"raw":"红烧鸡翅中"},{"name":"蔬菜猪血汤","alt":"","warn":false,"raw":"蔬菜猪血汤"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"黑米粥","alt":"","warn":false,"raw":"黑米粥"},{"name":"西蓝花炒虾仁","alt":"","warn":false,"raw":"西蓝花炒虾仁"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"燕麦泡牛奶","alt":"或桂圆红枣","warn":false,"warnText":"","raw":"燕麦泡牛奶（或桂圆红枣）"}]}]},{"day":23,"week":4,"dayInWeek":2,"title":"产后第 23 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小米粥","alt":"","warn":false,"raw":"小米粥"},{"name":"鸡蛋饼","alt":"","warn":false,"raw":"鸡蛋饼"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"红烧排骨","alt":"","warn":false,"raw":"红烧排骨"},{"name":"丝瓜肉沫蛋汤","alt":"","warn":false,"raw":"丝瓜肉沫蛋汤"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"面条","alt":"","warn":false,"raw":"面条"},{"name":"白灼基围虾","alt":"","warn":false,"raw":"白灼基围虾"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"核桃紫米羹","alt":"","warn":false,"raw":"核桃紫米羹"}]}]},{"day":24,"week":4,"dayInWeek":3,"title":"产后第 24 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"黑米粥","alt":"","warn":false,"raw":"黑米粥"},{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"},{"name":"包子","alt":"","warn":false,"raw":"包子"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"糙米饭","alt":"","warn":false,"raw":"糙米饭"},{"name":"山药木耳肉片","alt":"","warn":false,"raw":"山药木耳肉片"},{"name":"鲫鱼豆腐汤","alt":"","warn":false,"raw":"鲫鱼豆腐汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"面条","alt":"","warn":false,"raw":"面条"},{"name":"冬瓜虾仁","alt":"","warn":false,"raw":"冬瓜虾仁"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"红枣银耳羹","alt":"","warn":false,"raw":"红枣银耳羹"}]}]},{"day":25,"week":4,"dayInWeek":4,"title":"产后第 25 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小馄饨","alt":"","warn":false,"raw":"小馄饨"},{"name":"煮鸡蛋","alt":"","warn":false,"raw":"煮鸡蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"燕麦酸奶","alt":"","warn":false,"raw":"燕麦酸奶"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"土豆胡萝卜炖牛肉","alt":"","warn":false,"raw":"土豆胡萝卜炖牛肉"},{"name":"海带豆腐汤","alt":"","warn":false,"raw":"海带豆腐汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"虾仁蔬菜面","alt":"","warn":false,"raw":"虾仁蔬菜面"},{"name":"香菇青菜","alt":"","warn":false,"raw":"香菇青菜"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"花生红枣杂粮粥","alt":"","warn":false,"raw":"花生红枣杂粮粥"}]}]},{"day":26,"week":4,"dayInWeek":5,"title":"产后第 26 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"杂粮粥","alt":"","warn":false,"raw":"杂粮粥"},{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"黑米饭","alt":"","warn":false,"raw":"黑米饭"},{"name":"青椒肉丝炒香干","alt":"","warn":false,"raw":"青椒肉丝炒香干"},{"name":"清蒸鲈鱼","alt":"","warn":false,"raw":"清蒸鲈鱼"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"香菇炒鸡肉","alt":"","warn":false,"raw":"香菇炒鸡肉"},{"name":"西红柿蛋汤","alt":"","warn":false,"raw":"西红柿蛋汤"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"全麦面包","alt":"","warn":false,"raw":"全麦面包"}]}]},{"day":27,"week":4,"dayInWeek":6,"title":"产后第 27 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"玉米、红薯","alt":"","warn":false,"raw":"玉米、红薯"},{"name":"鸡蛋羹","alt":"","warn":false,"raw":"鸡蛋羹"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"糙米饭","alt":"","warn":false,"raw":"糙米饭"},{"name":"菜花炒肉","alt":"","warn":false,"raw":"菜花炒肉"},{"name":"玉米胡萝卜排骨汤","alt":"","warn":false,"raw":"玉米胡萝卜排骨汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"南瓜粥","alt":"","warn":false,"raw":"南瓜粥"},{"name":"西兰花炒虾仁","alt":"","warn":false,"raw":"西兰花炒虾仁"},{"name":"土豆丝","alt":"","warn":false,"raw":"土豆丝"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"燕麦泡牛奶","alt":"藕粉羹","warn":false,"warnText":"","raw":"燕麦泡牛奶（藕粉羹）"}]}]},{"day":28,"week":4,"dayInWeek":7,"title":"产后第 28 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"小馄饨","alt":"","warn":false,"raw":"小馄饨"},{"name":"豆沙包","alt":"","warn":false,"raw":"豆沙包"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"爆炒猪肝","alt":"","warn":false,"raw":"爆炒猪肝"},{"name":"西红柿鸡蛋汤","alt":"","warn":false,"raw":"西红柿鸡蛋汤"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"牛肉面","alt":"","warn":false,"raw":"牛肉面"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"芝麻汤圆","warn":false,"warnText":"","raw":"黑芝麻糊（芝麻汤圆）"}]}]},{"day":29,"week":5,"dayInWeek":1,"title":"产后第 29 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"},{"name":"水煮玉米","alt":"","warn":false,"raw":"水煮玉米"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"土豆牛肉","alt":"","warn":false,"raw":"土豆牛肉"},{"name":"清炒菠菜","alt":"","warn":false,"raw":"清炒菠菜"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"南瓜粥","alt":"","warn":false,"raw":"南瓜粥"},{"name":"莴苣肉丝","alt":"","warn":false,"raw":"莴苣肉丝"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"燕麦泡牛奶","alt":"","warn":false,"raw":"燕麦泡牛奶"}]}]},{"day":30,"week":5,"dayInWeek":2,"title":"产后第 30 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"黑米花生粥","alt":"","warn":false,"raw":"黑米花生粥"},{"name":"蒸红薯","alt":"","warn":false,"raw":"蒸红薯"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"香菇炒鸡肉","alt":"","warn":false,"raw":"香菇炒鸡肉"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"小馄饨","alt":"","warn":false,"raw":"小馄饨"},{"name":"炒蔬菜","alt":"","warn":false,"raw":"炒蔬菜"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"核桃紫米羹","alt":"","warn":false,"raw":"核桃紫米羹"}]}]},{"day":31,"week":5,"dayInWeek":3,"title":"产后第 31 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"全麦面包","alt":"","warn":false,"raw":"全麦面包"},{"name":"牛奶","alt":"","warn":false,"raw":"牛奶"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"鲫鱼豆腐汤","alt":"","warn":false,"raw":"鲫鱼豆腐汤"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"西红柿鸡蛋面","alt":"","warn":false,"raw":"西红柿鸡蛋面"},{"name":"芹菜香干炒肉","alt":"","warn":false,"raw":"芹菜香干炒肉"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]}]},{"day":32,"week":5,"dayInWeek":4,"title":"产后第 32 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"红枣小米粥","alt":"","warn":false,"raw":"红枣小米粥"},{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"},{"name":"玉米","alt":"","warn":false,"raw":"玉米"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"土豆鸡块","alt":"","warn":false,"raw":"土豆鸡块"},{"name":"清炒藕片","alt":"","warn":false,"raw":"清炒藕片"},{"name":"海带虾仁汤","alt":"","warn":false,"raw":"海带虾仁汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"炒牛肉","alt":"","warn":false,"raw":"炒牛肉"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"藕粉羹","alt":"","warn":false,"raw":"藕粉羹"}]}]},{"day":33,"week":5,"dayInWeek":5,"title":"产后第 33 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"鸡蛋羹","alt":"","warn":false,"raw":"鸡蛋羹"},{"name":"蔬菜饼","alt":"","warn":false,"raw":"蔬菜饼"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"玉米排骨汤","alt":"","warn":false,"raw":"玉米排骨汤"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"南瓜粥","alt":"","warn":false,"raw":"南瓜粥"},{"name":"胡萝卜肉丝","alt":"","warn":false,"raw":"胡萝卜肉丝"},{"name":"青椒土豆丝","alt":"","warn":false,"raw":"青椒土豆丝"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]}]},{"day":34,"week":5,"dayInWeek":6,"title":"产后第 34 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"},{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"红烧鸡翅中","alt":"","warn":false,"raw":"红烧鸡翅中"},{"name":"清炒娃娃菜","alt":"","warn":false,"raw":"清炒娃娃菜"},{"name":"紫菜虾仁蛋汤","alt":"","warn":false,"raw":"紫菜虾仁蛋汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"红薯粥","alt":"","warn":false,"raw":"红薯粥"},{"name":"冬瓜虾仁","alt":"","warn":false,"raw":"冬瓜虾仁"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"核桃紫米羹","alt":"","warn":false,"raw":"核桃紫米羹"}]}]},{"day":35,"week":5,"dayInWeek":7,"title":"产后第 35 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"全麦面包","alt":"","warn":false,"raw":"全麦面包"},{"name":"牛奶","alt":"","warn":false,"raw":"牛奶"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"番茄牛腩","alt":"","warn":false,"raw":"番茄牛腩"},{"name":"黄瓜炒肉","alt":"","warn":false,"raw":"黄瓜炒肉"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"肉沫豆腐","alt":"","warn":false,"raw":"肉沫豆腐"},{"name":"丝瓜炒蛋","alt":"","warn":false,"raw":"丝瓜炒蛋"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"燕麦泡牛奶","alt":"","warn":false,"raw":"燕麦泡牛奶"}]}]},{"day":36,"week":6,"dayInWeek":1,"title":"产后第 36 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"粥","alt":"","warn":false,"raw":"粥"},{"name":"小笼包","alt":"","warn":false,"raw":"小笼包"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"番茄炒蛋","alt":"","warn":false,"raw":"番茄炒蛋"},{"name":"茄子豆角炒肉沫","alt":"","warn":false,"raw":"茄子豆角炒肉沫"},{"name":"蔬菜猪血汤","alt":"","warn":false,"raw":"蔬菜猪血汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"红糖荷包蛋","alt":"","warn":false,"raw":"红糖荷包蛋"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"南瓜粥","alt":"","warn":false,"raw":"南瓜粥"},{"name":"花菜炒肉片","alt":"","warn":false,"raw":"花菜炒肉片"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"银耳莲子羹","alt":"","warn":false,"raw":"银耳莲子羹"}]}]},{"day":37,"week":6,"dayInWeek":2,"title":"产后第 37 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"花生红枣粥","alt":"","warn":false,"raw":"花生红枣粥"},{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"},{"name":"包子","alt":"","warn":false,"raw":"包子"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"红烧鲫鱼","alt":"","warn":false,"raw":"红烧鲫鱼"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"小馄饨","alt":"","warn":false,"raw":"小馄饨"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]}]},{"day":38,"week":6,"dayInWeek":3,"title":"产后第 38 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"水煮蛋","alt":"","warn":false,"raw":"水煮蛋"},{"name":"玉米","alt":"","warn":false,"raw":"玉米"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"山药排骨汤","alt":"","warn":false,"raw":"山药排骨汤"},{"name":"青椒土豆丝","alt":"","warn":false,"raw":"青椒土豆丝"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"面条","alt":"","warn":false,"raw":"面条"},{"name":"冬瓜虾仁","alt":"","warn":false,"raw":"冬瓜虾仁"},{"name":"芹菜炒香干","alt":"","warn":false,"raw":"芹菜炒香干"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"银耳莲子羹","alt":"","warn":false,"raw":"银耳莲子羹"}]}]},{"day":39,"week":6,"dayInWeek":4,"title":"产后第 39 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"红豆粥","alt":"","warn":false,"raw":"红豆粥"},{"name":"鸡蛋饼","alt":"","warn":false,"raw":"鸡蛋饼"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"土豆烧牛肉","alt":"","warn":false,"raw":"土豆烧牛肉"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"粥","alt":"","warn":false,"raw":"粥"},{"name":"莴笋炒肉片","alt":"","warn":false,"raw":"莴笋炒肉片"},{"name":"土豆丝","alt":"","warn":false,"raw":"土豆丝"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"燕麦泡牛奶","alt":"","warn":false,"raw":"燕麦泡牛奶"}]}]},{"day":40,"week":6,"dayInWeek":5,"title":"产后第 40 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"蒸饺","alt":"","warn":false,"raw":"蒸饺"},{"name":"蒸鸡蛋","alt":"","warn":false,"raw":"蒸鸡蛋"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"鱼","alt":"","warn":false,"raw":"鱼"},{"name":"青椒肉丝炒香干","alt":"","warn":false,"raw":"青椒肉丝炒香干"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"南瓜粥","alt":"","warn":false,"raw":"南瓜粥"},{"name":"蒜苗肉片","alt":"","warn":false,"raw":"蒜苗肉片"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]}]},{"day":41,"week":6,"dayInWeek":6,"title":"产后第 41 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"粥","alt":"","warn":false,"raw":"粥"},{"name":"包子","alt":"","warn":false,"raw":"包子"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"青椒胡萝卜炒肉","alt":"","warn":false,"raw":"青椒胡萝卜炒肉"},{"name":"清炒时蔬","alt":"","warn":false,"raw":"清炒时蔬"},{"name":"西红柿鸡蛋汤","alt":"","warn":false,"raw":"西红柿鸡蛋汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"粥或面条","alt":"","warn":false,"raw":"粥或面条"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"核桃紫米羹","alt":"","warn":false,"raw":"核桃紫米羹"}]}]},{"day":42,"week":6,"dayInWeek":7,"title":"产后第 42 天","meals":[{"key":"breakfast","name":"早餐","time":"08:00 前","hour":8,"kind":"main","dishes":[{"name":"全麦面包","alt":"","warn":false,"raw":"全麦面包"},{"name":"牛奶","alt":"","warn":false,"raw":"牛奶"}]},{"key":"snack_am","name":"上午加餐","time":"10:00","hour":10,"kind":"snack","dishes":[{"name":"五红汤","alt":"","warn":false,"raw":"五红汤"}]},{"key":"lunch","name":"中餐","time":"12:00","hour":12,"kind":"main","dishes":[{"name":"米饭","alt":"","warn":false,"raw":"米饭"},{"name":"清蒸鲈鱼","alt":"","warn":false,"raw":"清蒸鲈鱼"},{"name":"肉末豆腐","alt":"","warn":false,"raw":"肉末豆腐"},{"name":"番茄蛋汤","alt":"","warn":false,"raw":"番茄蛋汤"}]},{"key":"snack_pm","name":"下午加餐","time":"15:00","hour":15,"kind":"snack","dishes":[{"name":"水果","alt":"","warn":false,"raw":"水果"}]},{"key":"dinner","name":"晚餐","time":"18:00","hour":18,"kind":"main","dishes":[{"name":"粥或面条","alt":"","warn":false,"raw":"粥或面条"}]},{"key":"snack_night","name":"晚间加餐","time":"21:00","hour":21,"kind":"snack","dishes":[{"name":"黑芝麻糊","alt":"","warn":false,"raw":"黑芝麻糊"}]}]}]};
+const STORAGE_KEY = 'postpartum_meals_v1';
+
+const defaultState = {
+  themeMode: 'auto', // 'light' | 'auto' | 'dark'
+  textSize: 'normal', // 'normal' | 'large'
+  birthDate: '', // yyyy-mm-dd
+  checked: {}, // { "day-mealKey": true }
+  memos: {}, // { "day": "..." }
+  bought: {} // { "itemName": true }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+let state = loadState();
+let currentDay = 1;
+let currentTab = 'today';
+let shopPickedDays = new Set([1]);
+let lastFocusedEl = null;
+
+/* ---------- 日期与今天定位 ---------- */
+function parseLocalDate(str) {
+  if (!str) return null;
+  const parts = str.split('-').map(Number);
+  if (parts.length !== 3) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function getTodayPostpartumDay() {
+  const start = parseLocalDate(state.birthDate);
+  if (!start) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.floor((today - start) / 86400000) + 1;
+  return diff;
+}
+
+function formatDayDate(dayNum) {
+  const start = parseLocalDate(state.birthDate);
+  if (!start) return '';
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + dayNum - 1);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function getCurrentMealKey() {
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  if (h < 8.75) return 'breakfast';
+  if (h < 11) return 'snack_am';
+  if (h < 13.75) return 'lunch';
+  if (h < 16.5) return 'snack_pm';
+  if (h < 19.75) return 'dinner';
+  return 'snack_night';
+}
+
+/* ---------- 主题切换（白 / 自动 / 夜） ---------- */
+const mediaDark = typeof window.matchMedia === 'function'
+  ? window.matchMedia('(prefers-color-scheme: dark)')
+  : null;
+
+function resolveEffectiveTheme(mode) {
+  if (mode === 'light' || mode === 'dark') return mode;
+  if (mediaDark && mediaDark.matches) return 'dark';
+  const hour = new Date().getHours();
+  return (hour >= 19 || hour < 6) ? 'dark' : 'light';
+}
+
+function applyTheme() {
+  const effective = resolveEffectiveTheme(state.themeMode);
+  document.documentElement.setAttribute('data-theme', effective);
+  document.documentElement.setAttribute('data-text-size', state.textSize || 'normal');
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) meta.setAttribute('content', effective === 'dark' ? '#171513' : '#faf6f0');
+
+  document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.themeMode === state.themeMode));
+  });
+  document.querySelectorAll('[data-size-opt]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.sizeOpt === state.textSize));
+  });
+}
+
+if (mediaDark) {
+  const onMediaChange = () => {
+    if (state.themeMode === 'auto') applyTheme();
+  };
+  if (typeof mediaDark.addEventListener === 'function') {
+    mediaDark.addEventListener('change', onMediaChange);
+  } else if (typeof mediaDark.addListener === 'function') {
+    mediaDark.addListener(onMediaChange);
+  }
+}
+
+/* ---------- URL Hash 同步 ---------- */
+function readHash() {
+  try {
+    const h = location.hash.replace(/^#/, '');
+    if (!h) return {};
+    const params = new URLSearchParams(h);
+    return {
+      day: Number(params.get('day')) || null,
+      tab: params.get('tab') || null
+    };
+  } catch {
+    return {};
+  }
+}
+
+function writeHash() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const next = `#day=${currentDay}&tab=${currentTab}`;
+    if (location.hash !== next && history && typeof history.replaceState === 'function') {
+      history.replaceState(null, '', next);
+    }
+  } catch {}
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+/* ---------- 数据查找辅助 ---------- */
+function getDayObj(dayNum) {
+  return MEAL_DATA.days.find(d => d.day === dayNum) || MEAL_DATA.days[0];
+}
+
+function getWeekObj(weekNum) {
+  return MEAL_DATA.weeks.find(w => w.week === weekNum) || MEAL_DATA.weeks[0];
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ---------- 渲染：今日食谱 ---------- */
+function renderToday() {
+  const dayObj = getDayObj(currentDay);
+  const weekObj = getWeekObj(dayObj.week);
+  const todayNum = getTodayPostpartumDay();
+
+  // 顶部副标题
+  const brandProg = document.getElementById('brandProgress');
+  if (todayNum !== null && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays) {
+    brandProg.textContent = `今日为产后第 ${todayNum} 天 · 进度 ${Math.round((todayNum / MEAL_DATA.totalDays) * 100)}%`;
+  } else if (todayNum !== null && todayNum < 1) {
+    brandProg.textContent = `距离预产期还有 ${1 - todayNum} 天`;
+  } else if (todayNum !== null && todayNum > MEAL_DATA.totalDays) {
+    brandProg.textContent = `42 天月子已完成 · 可随时回顾`;
+  } else {
+    brandProg.textContent = `42 天 6 餐分期食谱`;
+  }
+
+  // Hero 信息
+  const dateLabel = formatDayDate(dayObj.day);
+  document.getElementById('heroDayTitle').textContent = dateLabel
+    ? `${dayObj.title} · ${dateLabel}`
+    : dayObj.title;
+  document.getElementById('heroWeekBadge').textContent = weekObj.label;
+  document.getElementById('heroGoal').textContent = weekObj.goal;
+
+  const jumpBtn = document.getElementById('jumpTodayBtn');
+  if (todayNum && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays && todayNum !== currentDay) {
+    jumpBtn.classList.remove('hidden');
+  } else {
+    jumpBtn.classList.add('hidden');
+  }
+
+  // 周次条
+  const weekStrip = document.getElementById('weekStrip');
+  weekStrip.innerHTML = MEAL_DATA.weeks.map(w => `
+    <button type="button" class="week-pill ${w.week === dayObj.week ? 'active' : ''}" data-pick-week="${w.week}">
+      ${escapeHtml(w.label)}
+    </button>
+  `).join('');
+
+  // 本周 7 天条
+  const weekDays = MEAL_DATA.days.filter(d => d.week === dayObj.week);
+  const dayStrip = document.getElementById('dayStrip');
+  dayStrip.innerHTML = weekDays.map(d => {
+    const dt = formatDayDate(d.day);
+    const isToday = todayNum === d.day;
+    return `
+      <button type="button" role="tab" aria-selected="${d.day === currentDay}" class="day-cell ${d.day === currentDay ? 'active' : ''} ${isToday ? 'is-today' : ''}" data-pick-day="${d.day}">
+        <span class="d-sub">${dt || ('第' + d.dayInWeek + '天')}</span>
+        <span class="d-num">D${d.day}</span>
+      </button>
+    `;
+  }).join('');
+
+  // 本周注意事项
+  document.getElementById('noteKicker').textContent = `${weekObj.label}饮食重点 · ${weekObj.goal}`;
+  document.getElementById('noteSummary').textContent = weekObj.noteSummary || '点击展开本周注意事项';
+  document.getElementById('noteBody').innerHTML = weekObj.noteParagraphs.map(p => {
+    if (p.startsWith('五红汤做法')) {
+      return `<div class="recipe-box"><strong>五红汤做法：</strong>${escapeHtml(p.replace(/^五红汤做法[：:]?\s*/, ''))}</div>`;
+    }
+    return `<p>${escapeHtml(p)}</p>`;
+  }).join('');
+
+  // 6 餐列表
+  const activeMealKey = getCurrentMealKey();
+  const showNowHighlight = (todayNum === null || todayNum === currentDay);
+  let doneCount = 0;
+
+  const mealList = document.getElementById('mealList');
+  mealList.innerHTML = dayObj.meals.map(m => {
+    const checkId = `${dayObj.day}-${m.key}`;
+    const isDone = Boolean(state.checked[checkId]);
+    if (isDone) doneCount++;
+    const isNow = showNowHighlight && m.key === activeMealKey && !isDone;
+
+    const dishesHtml = m.dishes.map(dish => {
+      const chips = [];
+      if (dish.warn && dish.warnText) {
+        chips.push(`<span class="dish-chip is-warn">${escapeHtml(dish.name)}（${escapeHtml(dish.warnText)}）</span>`);
+      } else if (dish.warn) {
+        chips.push(`<span class="dish-chip is-warn">${escapeHtml(dish.name)}</span>`);
+      } else {
+        chips.push(`<span class="dish-chip">${escapeHtml(dish.name)}</span>`);
+      }
+      if (dish.alt) {
+        chips.push(`<span class="dish-chip is-alt">可换：${escapeHtml(dish.alt)}</span>`);
+      }
+      return chips.join('');
+    }).join('');
+
+    return `
+      <article class="meal-card ${isNow ? 'is-current' : ''} ${isDone ? 'is-done' : ''}">
+        <div class="meal-head">
+          <div class="meal-title-wrap">
+            <span class="meal-name">${escapeHtml(m.name)}</span>
+            <span class="meal-time">${escapeHtml(m.time)}</span>
+            ${isNow ? '<span class="meal-now-tag">当前餐次</span>' : ''}
+          </div>
+          <button type="button" class="check-btn" data-toggle-check="${checkId}" aria-pressed="${isDone}">
+            ${isDone ? '✓ 已吃' : '打卡'}
+          </button>
+        </div>
+        <div class="dish-flow">${dishesHtml || '<span class="dish-chip is-alt">未安排</span>'}</div>
+      </article>
+    `;
+  }).join('');
+
+  document.getElementById('dayCheckStats').textContent = `已完成 ${doneCount} / ${dayObj.meals.length} 餐`;
+  document.getElementById('toggleAllChecksBtn').textContent =
+    doneCount === dayObj.meals.length ? '取消今日打卡' : '标记今日全部已吃';
+
+  const memoEl = document.getElementById('dayMemo');
+  memoEl.value = state.memos[String(dayObj.day)] || '';
+}
+
+/* ---------- 渲染：本周总览 ---------- */
+function renderWeekOverview() {
+  const dayObj = getDayObj(currentDay);
+  const activeWeek = dayObj.week;
+
+  document.getElementById('overviewWeekStrip').innerHTML = MEAL_DATA.weeks.map(w => `
+    <button type="button" class="week-pill ${w.week === activeWeek ? 'active' : ''}" data-ov-week="${w.week}">
+      ${escapeHtml(w.label)} · ${escapeHtml(w.range)}
+    </button>
+  `).join('');
+
+  const weekDays = MEAL_DATA.days.filter(d => d.week === activeWeek);
+  document.getElementById('weekOverviewList').innerHTML = weekDays.map(d => {
+    const dt = formatDayDate(d.day);
+    const mains = ['breakfast', 'lunch', 'dinner'].map(k => {
+      const m = d.meals.find(x => x.key === k);
+      const txt = m ? m.dishes.map(x => x.name).join('、') : '';
+      return `<div><b>${m.name}：</b>${escapeHtml(txt)}</div>`;
+    }).join('');
+    const snacks = ['snack_am', 'snack_pm', 'snack_night']
+      .map(k => {
+        const found = d.meals.find(x => x.key === k);
+        return (found && found.dishes ? found.dishes : []).map(x => x.name).join('、');
+      })
+      .filter(Boolean)
+      .join(' / ');
+    return `
+      <button type="button" class="ov-card ${d.day === currentDay ? 'is-current-day' : ''}" data-jump-day="${d.day}">
+        <div class="ov-head">
+          <span class="ov-title">${escapeHtml(d.title)}${dt ? ' · ' + dt : ''}</span>
+          <span class="badge-accent">看详情 →</span>
+        </div>
+        <div class="ov-rows">
+          ${mains}
+          <div><b>三加餐：</b>${escapeHtml(snacks)}</div>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+/* ---------- 渲染：买菜清单 ---------- */
+function renderShop() {
+  const dayObj = getDayObj(currentDay);
+  const weekDays = MEAL_DATA.days.filter(d => d.week === dayObj.week);
+
+  document.getElementById('shopDaysGrid').innerHTML = weekDays.map(d => `
+    <button type="button" class="shop-day-btn ${shopPickedDays.has(d.day) ? 'picked' : ''}" data-shop-day="${d.day}">
+      D${d.day}
+    </button>
+  `).join('');
+
+  const mainCounts = new Map();
+  const snackCounts = new Map();
+  const pickedList = Array.from(shopPickedDays).sort((a, b) => a - b);
+
+  pickedList.forEach(dNum => {
+    const d = getDayObj(dNum);
+    d.meals.forEach(m => {
+      const target = m.kind === 'main' ? mainCounts : snackCounts;
+      m.dishes.forEach(dish => {
+        const key = dish.name.trim();
+        if (!key) return;
+        target.set(key, (target.get(key) || 0) + 1);
+      });
+    });
+  });
+
+  const renderGroup = (title, map) => {
+    if (map.size === 0) return '';
+    const items = Array.from(map.entries()).map(([name, cnt]) => {
+      const bought = Boolean(state.bought[name]);
+      return `
+        <button type="button" class="shop-item ${bought ? 'bought' : ''}" data-toggle-bought="${escapeHtml(name)}">
+          <span>${bought ? '✓ ' : ''}${escapeHtml(name)}</span>
+          ${cnt > 1 ? `<span class="shop-count">×${cnt}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+    return `
+      <div class="shop-group">
+        <h3><span>${title}</span><span class="shop-count">${map.size} 项</span></h3>
+        <div class="shop-items">${items}</div>
+      </div>
+    `;
+  };
+
+  const container = document.getElementById('shopResult');
+  if (pickedList.length === 0) {
+    container.innerHTML = '<div class="empty-state">请先在上方勾选至少 1 天，即可汇总菜品清单。</div>';
+    return;
+  }
+  container.innerHTML =
+    renderGroup('正餐菜品与主食', mainCounts) +
+    renderGroup('加餐汤羹与点心', snackCounts);
+}
+
+/* ---------- 渲染：搜索 ---------- */
+function renderSearch() {
+  const input = document.getElementById('searchInput');
+  const q = input.value.trim();
+  const clearBtn = document.getElementById('clearSearchBtn');
+  clearBtn.classList.toggle('hidden', !q);
+
+  const box = document.getElementById('searchResults');
+  if (!q) {
+    box.innerHTML = '<div class="empty-state">输入菜名或点上方快捷词，即可查找 42 天中所有安排该食材的日期。</div>';
+    return;
+  }
+
+  const hits = [];
+  const lowerQ = q.toLowerCase();
+  MEAL_DATA.days.forEach(d => {
+    const matchedMeals = [];
+    d.meals.forEach(m => {
+      const matched = m.dishes.filter(x => x.raw.toLowerCase().includes(lowerQ));
+      if (matched.length) {
+        matchedMeals.push(`${m.name}：${matched.map(x => x.raw).join('、')}`);
+      }
+    });
+    if (matchedMeals.length) {
+      hits.push({ day: d.day, title: d.title, week: d.week, text: matchedMeals.join(' ｜ ') });
+    }
+  });
+
+  if (hits.length === 0) {
+    box.innerHTML = `<div class="empty-state">42 天食谱中未找到包含「${escapeHtml(q)}」的菜品，可换个关键词试试。</div>`;
+    return;
+  }
+
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  box.innerHTML = hits.map(h => `
+    <button type="button" class="search-hit" data-jump-day="${h.day}">
+      <div class="search-hit-top">
+        <span>${escapeHtml(h.title)} · 第 ${h.week} 周</span>
+        <span style="color:var(--accent);font-weight:500;">查看 →</span>
+      </div>
+      <div class="search-hit-text">${escapeHtml(h.text).replace(re, '<mark>$1</mark>')}</div>
+    </button>
+  `).join('');
+}
+
+/* ---------- Tab 切换 ---------- */
+function switchTab(tab) {
+  currentTab = tab;
+  ['today', 'week', 'shop', 'search'].forEach(t => {
+    const sec = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
+    sec.classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.dock-btn').forEach(btn => {
+    btn.setAttribute('aria-selected', String(btn.dataset.tab === tab));
+  });
+  if (tab === 'today') renderToday();
+  if (tab === 'week') renderWeekOverview();
+  if (tab === 'shop') renderShop();
+  if (tab === 'search') renderSearch();
+  writeHash();
+}
+
+function selectDay(dayNum, alsoSwitchToday = false) {
+  currentDay = Math.max(1, Math.min(MEAL_DATA.totalDays, dayNum));
+  shopPickedDays = new Set([currentDay]);
+  if (alsoSwitchToday) {
+    switchTab('today');
+  } else {
+    renderToday();
+    writeHash();
+  }
+}
+
+/* ---------- 剪贴板复制 ---------- */
+async function copyText(text, successMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(successMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast(successMsg);
+  }
+}
+
+/* ---------- 事件绑定 ---------- */
+document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.themeMode = btn.dataset.themeMode;
+    saveState();
+    applyTheme();
+    const labelMap = { light: '已切为白天模式', auto: '已切为自动模式', dark: '已切为夜间护眼模式' };
+    showToast(labelMap[state.themeMode]);
+  });
+});
+
+document.querySelectorAll('.dock-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.getElementById('weekStrip').addEventListener('click', e => {
+  const btn = e.target.closest('[data-pick-week]');
+  if (!btn) return;
+  const w = Number(btn.dataset.pickWeek);
+  const firstDay = MEAL_DATA.days.find(d => d.week === w);
+  if (firstDay) selectDay(firstDay.day);
+});
+
+document.getElementById('dayStrip').addEventListener('click', e => {
+  const btn = e.target.closest('[data-pick-day]');
+  if (!btn) return;
+  selectDay(Number(btn.dataset.pickDay));
+});
+
+document.getElementById('noteToggle').addEventListener('click', () => {
+  const card = document.getElementById('noteCard');
+  const open = card.classList.toggle('open');
+  document.getElementById('noteToggle').setAttribute('aria-expanded', String(open));
+});
+
+document.getElementById('mealList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-toggle-check]');
+  if (!btn) return;
+  const id = btn.dataset.toggleCheck;
+  state.checked[id] = !state.checked[id];
+  saveState();
+  renderToday();
+});
+
+document.getElementById('toggleAllChecksBtn').addEventListener('click', () => {
+  const dayObj = getDayObj(currentDay);
+  const allDone = dayObj.meals.every(m => state.checked[`${dayObj.day}-${m.key}`]);
+  dayObj.meals.forEach(m => {
+    state.checked[`${dayObj.day}-${m.key}`] = !allDone;
+  });
+  saveState();
+  renderToday();
+});
+
+document.getElementById('dayMemo').addEventListener('input', e => {
+  state.memos[String(currentDay)] = e.target.value;
+  saveState();
+});
+
+document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+  const t = getTodayPostpartumDay();
+  if (t && t >= 1 && t <= MEAL_DATA.totalDays) selectDay(t);
+});
+
+document.getElementById('copyDayBtn').addEventListener('click', () => {
+  const d = getDayObj(currentDay);
+  const w = getWeekObj(d.week);
+  const lines = [
+    `【${d.title} · ${w.label}（${w.goal}）】`,
+    ...d.meals.map(m => `${m.name}（${m.time}）：${m.dishes.map(x => x.raw).join('、')}`)
+  ];
+  copyText(lines.join('\n'), '已复制今日菜单，可直接粘贴到微信');
+});
+
+/* 本周总览事件 */
+document.getElementById('overviewWeekStrip').addEventListener('click', e => {
+  const btn = e.target.closest('[data-ov-week]');
+  if (!btn) return;
+  const w = Number(btn.dataset.ovWeek);
+  const firstDay = MEAL_DATA.days.find(d => d.week === w);
+  if (firstDay) {
+    currentDay = firstDay.day;
+    renderWeekOverview();
+    writeHash();
+  }
+});
+
+document.getElementById('weekOverviewList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-jump-day]');
+  if (!btn) return;
+  selectDay(Number(btn.dataset.jumpDay), true);
+});
+
+/* 买菜清单事件 */
+document.getElementById('shopOnlyToday').addEventListener('click', () => {
+  shopPickedDays = new Set([currentDay]);
+  renderShop();
+});
+document.getElementById('shopTwoDays').addEventListener('click', () => {
+  shopPickedDays = new Set([currentDay, Math.min(MEAL_DATA.totalDays, currentDay + 1)]);
+  renderShop();
+});
+document.getElementById('shopWholeWeek').addEventListener('click', () => {
+  const w = getDayObj(currentDay).week;
+  shopPickedDays = new Set(MEAL_DATA.days.filter(d => d.week === w).map(d => d.day));
+  renderShop();
+});
+document.getElementById('shopDaysGrid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-shop-day]');
+  if (!btn) return;
+  const d = Number(btn.dataset.shopDay);
+  if (shopPickedDays.has(d)) shopPickedDays.delete(d);
+  else shopPickedDays.add(d);
+  renderShop();
+});
+document.getElementById('shopResult').addEventListener('click', e => {
+  const btn = e.target.closest('[data-toggle-bought]');
+  if (!btn) return;
+  const name = btn.dataset.toggleBought;
+  state.bought[name] = !state.bought[name];
+  saveState();
+  renderShop();
+});
+document.getElementById('copyShopBtn').addEventListener('click', () => {
+  const picked = Array.from(shopPickedDays).sort((a, b) => a - b);
+  if (!picked.length) return showToast('请先选择日期');
+  const mainSet = new Set();
+  const snackSet = new Set();
+  picked.forEach(dn => {
+    getDayObj(dn).meals.forEach(m => {
+      m.dishes.forEach(x => (m.kind === 'main' ? mainSet : snackSet).add(x.name));
+    });
+  });
+  const text = [
+    `【月子餐备菜清单：产后第 ${picked.join('、')} 天】`,
+    `正餐：${Array.from(mainSet).join('、')}`,
+    `加餐：${Array.from(snackSet).join('、')}`
+  ].join('\n');
+  copyText(text, '已复制买菜清单，可直接发微信');
+});
+
+/* 搜索事件 */
+document.getElementById('searchInput').addEventListener('input', renderSearch);
+document.getElementById('clearSearchBtn').addEventListener('click', () => {
+  const input = document.getElementById('searchInput');
+  input.value = '';
+  renderSearch();
+  input.focus();
+});
+document.getElementById('searchHotTags').addEventListener('click', e => {
+  const btn = e.target.closest('[data-q]');
+  if (!btn) return;
+  document.getElementById('searchInput').value = btn.dataset.q;
+  renderSearch();
+});
+document.getElementById('searchResults').addEventListener('click', e => {
+  const btn = e.target.closest('[data-jump-day]');
+  if (!btn) return;
+  selectDay(Number(btn.dataset.jumpDay), true);
+});
+
+/* 设置弹窗事件 */
+const modal = document.getElementById('settingsModal');
+function openSettings() {
+  lastFocusedEl = document.activeElement;
+  document.getElementById('birthDateInput').value = state.birthDate || '';
+  modal.classList.add('open');
+  document.getElementById('birthDateInput').focus();
+}
+function closeSettings() {
+  modal.classList.remove('open');
+  if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+}
+
+document.getElementById('openSettings').addEventListener('click', openSettings);
+modal.addEventListener('click', e => {
+  if (e.target === modal) closeSettings();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modal.classList.contains('open')) closeSettings();
+});
+
+document.querySelectorAll('[data-size-opt]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.textSize = btn.dataset.sizeOpt;
+    saveState();
+    applyTheme();
+  });
+});
+
+document.getElementById('clearDateBtn').addEventListener('click', () => {
+  state.birthDate = '';
+  document.getElementById('birthDateInput').value = '';
+  saveState();
+  renderToday();
+  showToast('已清除生产日期');
+});
+
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  const val = document.getElementById('birthDateInput').value;
+  state.birthDate = val;
+  saveState();
+  const todayNum = getTodayPostpartumDay();
+  if (todayNum && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays) {
+    currentDay = todayNum;
+    shopPickedDays = new Set([currentDay]);
+  }
+  closeSettings();
+  renderToday();
+  writeHash();
+  showToast('设置已保存');
+});
+
+/* ---------- 初始化 ---------- */
+(function init() {
+  applyTheme();
+  const fromHash = readHash();
+  const todayNum = getTodayPostpartumDay();
+  if (fromHash.day && fromHash.day >= 1 && fromHash.day <= MEAL_DATA.totalDays) {
+    currentDay = fromHash.day;
+  } else if (todayNum && todayNum >= 1 && todayNum <= MEAL_DATA.totalDays) {
+    currentDay = todayNum;
+  } else {
+    currentDay = 1;
+  }
+  shopPickedDays = new Set([currentDay]);
+  switchTab(['today', 'week', 'shop', 'search'].includes(fromHash.tab) ? fromHash.tab : 'today');
+})();
+</script>
+</body>
+</html>
